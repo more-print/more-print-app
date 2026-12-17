@@ -1443,7 +1443,7 @@ function OrderCard({ o, idx, due, onAdvance, onRetreat, onApplyEdits, onCancel, 
               <div style={css("font-size:11px;opacity:.85;margin-top:2px")}>
                 {due.pro
                   ? <React.Fragment>เกณฑ์ที่บอกลูกค้า (งาน PRO): ผลิต {fmtDur(due.own)} ตามประเภท/ขนาดงาน{due.deferred ? ' · สั่งนอกเวลาผลิต เริ่มนับ ' + fmtTime(new Date(due.start)) + ' น. ' + (new Date(due.start).toDateString() !== new Date(o.created_at).toDateString() ? '(' + new Date(due.start).getDate() + '/' + (new Date(due.start).getMonth() + 1) + ')' : '') : ''}</React.Fragment>
-                  : <React.Fragment>เกณฑ์ที่บอกลูกค้า: ผลิต {fmtDur(due.own)} ({due.pages} หน้า · {o.express ? 'งานด่วน 45' : '60'} นาที/150 หน้า)
+                  : <React.Fragment>เกณฑ์ที่บอกลูกค้า: ผลิต {fmtDur(due.own)} ({due.pages} หน้า = {prodBlocks(o)} รอบ · {o.express ? 'งานด่วน 45 นาที/รอบ' : '60 นาที/รอบ + 30'}{dueBook(o) ? ' · เข้าเล่ม +30' : ''})
                 {due.queue ? ' + คิวงานก่อนหน้า ' + fmtDur(due.queue) : o.express ? ' · งานด่วนไม่ต่อคิว' : ' · ไม่มีคิวก่อนหน้า'}</React.Fragment>}
                 {due.pk ? ' + เผื่อ ' + due.travel + ' นาที (มารับเอง)' : ' + เดินทาง ≤' + due.travel + ' นาที (' + (due.car ? 'รถยนต์' : 'มอเตอร์ไซค์') + ')'}
               </div>
@@ -1815,7 +1815,7 @@ function leadMinutes(o){
 // หน้าบ้านไม่ได้บันทึกเวลาคาดว่าได้รับลงฐานข้อมูล → คำนวณซ้ำด้วยสูตรเดียวกับ index.html (etaMinutes + get_queue_load + etaLabel)
 //   ผลิต (ตารางเจ้าของ 2026-12-17 · stdOwnMin = stdEtaMin ใน index.html): n = รอบละ 150 หน้า (× จำนวนชุด) ขั้นต่ำ 1
 //     ปกติ 60n+30 นาที · งานด่วน 45n และไม่ต่อคิว · มีไฟล์เข้าเล่ม (ไม่นับเย็บมุม) +30 ทั้งสองแบบ
-//   คิว: เวลาผลิตของงาน Standard ที่ยังไม่ออกส่ง ณ ตอนลูกค้าสั่ง (นับแบบ get_queue_load = 60 นาที/150 หน้า)
+//   คิว: เวลาผลิตของงาน Standard ที่ยังไม่ออกส่ง ณ ตอนลูกค้าสั่ง — แต่ละใบคิดด้วย stdOwnMin (= SQL get_queue_load2 ที่หน้าบ้านใช้)
 //   ปลายช่วงที่บอกลูกค้า: มอเตอร์ไซค์ +25 · รถยนต์ +45 · มารับเอง "งานเสร็จ" +15
 const DUE_TRAVEL = { bike: 25, car: 45, pickup: 15 };
 const duePages = (o) => { const fs = o.files || []; return fs.length ? fs.reduce((a, f) => a + (f.pages || 1) * Math.max(1, f.copies || o.copies || 1), 0) : Math.max(1, o.copies || 1); };
@@ -1833,7 +1833,7 @@ function stampAt(o, i){
 // สรุปของแต่ละใบไว้ครั้งเดียว (เวลาที่สั่ง/ออกส่ง/ยกเลิก + บล็อกผลิต) — dueInfo วนเทียบทุกคู่ จะได้ไม่แปลงวันที่ซ้ำ ๆ
 const dueIndex = (all) => all.filter(x => x.ptype !== 'pro').map(x => {
   const out = stampAt(x, 2) || stampAt(x, 3);
-  return { id: x.id, st: x.status, xc: new Date(x.created_at).getTime(), cx: x.cancelled_at ? new Date(x.cancelled_at).getTime() : 0, out: out ? out.getTime() : 0, b: prodBlocks(x) };
+  return { id: x.id, st: x.status, xc: new Date(x.created_at).getTime(), cx: x.cancelled_at ? new Date(x.cancelled_at).getTime() : 0, out: out ? out.getTime() : 0, b: prodBlocks(x), m: stdOwnMin(x) };
 });
 // ── กำหนดเวลางาน Pro (เจ้าของสั่ง 2026-11-13: งาน Pro ขึ้นเวลาเตือนเหมือน Standard) — สูตรเดียวกับ etaMinutes()+confirmPay ใน index.html ──
 //   ผลิต = นาทีต่อหน่วยตามประเภท/ขนาด × จำนวนหน่วย (+เคลือบ 15) · หลายไฟล์ = รวมทุกไฟล์ · ไม่ต่อคิว
@@ -1927,7 +1927,7 @@ function dueInfo(o, idx){
       if (x.id === o.id || x.xc > T || T - x.xc > 3 * 86400000) return;
       if (x.st === 0 && !(x.cx > T)) return; // ยกเลิกก่อนใบนี้สั่ง = ไม่อยู่ในคิว
       if (x.out ? x.out <= T : x.st >= 3) return; // ออกส่ง/พร้อมรับไปแล้วตอนใบนี้สั่ง
-      queue += x.b * 60;
+      queue += x.m; // งานที่รออยู่คิดตามตารางใหม่ทุกใบ (ปกติ 60n+30 · ด่วน 45n · เข้าเล่ม +30) = SQL get_queue_load2
     });
   }
   const pk = isPickup(o), car = String(o.addr || '').indexOf('🚗') === 0;

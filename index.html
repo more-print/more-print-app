@@ -1169,7 +1169,7 @@ class App extends React.Component {
       const od = JSON.parse(localStorage.getItem('mp_order') || 'null');
       if (od && od.id) {
         this.setState({
-          order: { id: od.id, total: od.total || 0, times: od.times || ['', '', '', ''], plabel: od.plabel || '', eta: od.eta || null, ev: od.ev || 0, pickup: !!od.pickup, ts: od.ts || null, express: !!od.express, adjs: od.adjs || [],
+          order: { id: od.id, total: od.total || 0, times: od.times || ['', '', '', ''], plabel: od.plabel || '', eta: od.eta || null, ev: od.ev || 0, bk: od.bk, pickup: !!od.pickup, ts: od.ts || null, express: !!od.express, adjs: od.adjs || [],
             addr: od.addr || '', phone: od.phone || '', veh: od.veh || '', copies: od.copies || 0, pages: od.pages || 0, fails: od.fails || [], dist: od.dist ?? null, rc: od.rc || null, cp: od.cp || null, unsaved: !!od.unsaved, slipFail: !!od.slipFail },
           trackStep: od.step == null ? 1 : od.step, // step 0 (ยกเลิก) เป็น falsy — ห้ามใช้ || 1
           cancelReason: od.cancelReason || ''
@@ -3066,7 +3066,26 @@ class App extends React.Component {
     } catch (e) { this.showToast('ค้นหาไม่สำเร็จ ลองใหม่อีกครั้งครับ'); }
   }
 
+  // ออเดอร์ Standard งานปกติที่สั่งก่อนตารางเวลาใหม่ (ไม่มี ev): ถามฐานข้อมูลครั้งเดียวว่ามีไฟล์เข้าเล่มไหม (SQL get_order_book 2026-12-17)
+  //   ได้คำตอบ → จำ bk ใน state.order + mp_order/mp_orders · ยังไม่ได้รัน SQL = เงียบ ไม่บวกส่วนเข้าเล่ม
+  async askOrderBook(id){
+    const o = this.state.order;
+    if (!this.db || !o || o.id !== id || o.ev || o.express || o.bk !== undefined || (o.plabel || '').startsWith('PRO')) return;
+    this._bkAsked = this._bkAsked || {};
+    if (this._bkAsked[id]) return;
+    this._bkAsked[id] = true;
+    try {
+      const r = await this.db.rpc('get_order_book', { oid_in: id });
+      if (r.error || r.data == null) return;
+      const bk = !!r.data;
+      this.setState(st => st.order && st.order.id === id ? { order: { ...st.order, bk } } : null);
+      const od = JSON.parse(localStorage.getItem('mp_order') || 'null');
+      if (od && od.id === id) { od.bk = bk; localStorage.setItem('mp_order', JSON.stringify(od)); this.upsertOrderList(od); }
+    } catch (e) {}
+  }
+
   async fetchOrderStatus(id){
+    this.askOrderBook(id);
     try {
       let row = null;
       const r1 = await this.db.rpc('get_order_status', { oid: id });
@@ -3263,7 +3282,7 @@ class App extends React.Component {
     try { localStorage.setItem('mp_order', JSON.stringify(o)); } catch (e) {}
     clearInterval(this.trackTimer);
     this.setState({
-      order: { id: o.id, total: o.total || 0, times: o.times || ['', '', '', ''], plabel: o.plabel || '', eta: o.eta || null, ev: o.ev || 0, pickup: !!o.pickup, ts: o.ts || null, express: !!o.express, adjs: o.adjs || [], addr: o.addr || '', phone: o.phone || '', veh: o.veh || '', copies: o.copies || 0, pages: o.pages || 0, fails: o.fails || [], dist: o.dist ?? null, rc: o.rc || null, cp: o.cp || null, unsaved: !!o.unsaved, slipFail: !!o.slipFail },
+      order: { id: o.id, total: o.total || 0, times: o.times || ['', '', '', ''], plabel: o.plabel || '', eta: o.eta || null, ev: o.ev || 0, bk: o.bk, pickup: !!o.pickup, ts: o.ts || null, express: !!o.express, adjs: o.adjs || [], addr: o.addr || '', phone: o.phone || '', veh: o.veh || '', copies: o.copies || 0, pages: o.pages || 0, fails: o.fails || [], dist: o.dist ?? null, rc: o.rc || null, cp: o.cp || null, unsaved: !!o.unsaved, slipFail: !!o.slipFail },
       trackStep: o.step == null ? 1 : o.step, cancelReason: o.cancelReason || '', chat: [], trackOpen: true, trackMin: false, selfCancelArm: false // ระวัง: step 0 (ยกเลิก) เป็น falsy ห้ามใช้ || 1 · trackOpen true = ใบที่เพิ่งแตะเลือกกางให้เห็นทันทีเสมอ
     }, () => {
       if (this.db && o.step !== 0 && (o.step || 1) < 4) this.startPolling(o.id);
@@ -4436,9 +4455,13 @@ class App extends React.Component {
             let eta2 = null;
             if (s.tier !== 'pro') {
               // คิวงาน Standard: บวกเวลาผลิตจริงของทุกใบที่ค้างอยู่ (สั่งก่อนได้ก่อน) — RPC คืนนาทีรวมของงานค้างรวมใบนี้
-              const r = await this.db.rpc('get_queue_load');
-              // RPC นับรวมใบนี้ที่ 60 นาที/150 หน้า → หักส่วนของใบนี้ออกเหลือ "งานที่รออยู่ก่อน" แล้วบวกเวลาผลิตจริงของใบนี้ (ตรงกับหลังบ้าน dueInfo)
-              if (!r.error && r.data != null) eta2 = etaStart + (Math.max(0, (Number(r.data) || 0) - stdOwnBlocks * 60) + etaBaseMin) * 60000;
+              // get_queue_load2 (SQL 2026-12-17): นาทีของงาน Standard ที่รออยู่ "ไม่รวมใบนี้" คิดตามตารางใหม่ทุกใบ (ปกติ 60n+30 · ด่วน 45n · เข้าเล่ม +30) → + เวลาผลิตของใบนี้ (ตรงกับหลังบ้าน dueInfo)
+              const r2 = await this.db.rpc('get_queue_load2', { oid_in: id });
+              if (!r2.error && r2.data != null) eta2 = etaStart + ((Number(r2.data) || 0) + etaBaseMin) * 60000;
+              else { // ยังไม่ได้รัน SQL ตัวใหม่ — ตัวเดิมนับรวมใบนี้ที่ 60 นาที/150 หน้า → หักส่วนของใบนี้ออกแล้วบวกเวลาผลิตจริง
+                const r = await this.db.rpc('get_queue_load');
+                if (!r.error && r.data != null) eta2 = etaStart + (Math.max(0, (Number(r.data) || 0) - stdOwnBlocks * 60) + etaBaseMin) * 60000;
+              }
             }
             if (eta2 == null) { // งาน Pro หรือฟังก์ชันคิวใหม่ยังไม่ติดตั้ง — วิธีเดิม: บวกใบละ 15 นาที
               const { data, error } = await this.db.rpc('get_queue_count');
@@ -4557,9 +4580,9 @@ class App extends React.Component {
         }
         const base = (s.order && s.order.unsaved) ? '⏳ กำลังส่งออเดอร์ไปที่ร้าน (เน็ตสะดุด — ระบบส่งซ้ำให้อัตโนมัติ)' : step === 3 ? '🛵 ไรเดอร์กำลังไปหาคุณ' : step === 2 ? (isPro ? '🖨️ กำลังผลิตสินค้าของคุณ' : '🖨️ กำลังพิมพ์เอกสารของคุณ') : '✅ ร้านรับออเดอร์แล้ว';
         // ออเดอร์ Standard งานปกติที่สั่งก่อนใช้ตารางเวลาใหม่ (2026-12-17 · ไม่มี ev) — เวลาในเครื่องลูกค้าคิดแบบเก่า 60 นาที/150 หน้า → บวก 30 นาทีให้ตรงเกณฑ์ใหม่ (เจ้าของสั่ง ใช้กับออเดอร์ที่กำลังผลิตด้วย)
-        //   (เข้าเล่ม +30 ของออเดอร์เก่าบวกให้ไม่ได้ — เครื่องลูกค้าไม่ได้เก็บว่าเข้าเล่มไหม · หลังบ้านคิดครบเพราะเห็นไฟล์)
+        //   เข้าเล่มอีก +30: เครื่องลูกค้าไม่ได้เก็บไว้ → fetchOrderStatus ถาม RPC get_order_book ครั้งเดียวแล้วจำใน order.bk
         const eta0 = s.order && s.order.eta;
-        const eta = eta0 && !s.order.ev && !(s.order.plabel || '').startsWith('PRO') && !s.order.express ? eta0 + 30 * 60000 : eta0; // isPro รวมงานมารับเองด้วย — แยก Pro ด้วย plabel
+        const eta = eta0 && !s.order.ev && !(s.order.plabel || '').startsWith('PRO') && !s.order.express ? eta0 + (s.order.bk ? 60 : 30) * 60000 : eta0; // isPro รวมงานมารับเองด้วย — แยก Pro ด้วย plabel
         if (!eta) return base;
         // ช่วงเวลาแบบ กี่โมง–กี่โมง: ผลิตเสร็จ (eta) + เวลาเดินทางตามพาหนะ (มอไซค์ 10-25 · รถยนต์ 25-45 · มารับเอง 0-15 นาที)
         const carV = /รถยนต์|🚗/.test((s.order && s.order.veh) || '');
