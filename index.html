@@ -544,6 +544,9 @@ const BANNER_RIBBON = { green: ['#FADF29', '#0B1E4A'], blue: ['#FADF29', '#0B1E4
 // ── เวลาผลิตงาน Pro (ร้านพาร์ทเนอร์): จ.–ส. 08:30–21:00 · อาทิตย์หยุด — แก้เวลาที่ 2 ค่านี้จุดเดียว (เจ้าของขยายปิดจาก 17:00 → 21:00 เมื่อ 2026-12-17)
 //    ⚠️ admin.html มีชุดเดียวกัน (PRO_OPEN_MIN/PRO_CLOSE_MIN/proOpenFrom/proWorkEnd) ใช้ขึ้นเวลาเตือนทีม — แก้ต้องแก้คู่
 const PRO_OPEN_MIN = 8 * 60 + 30, PRO_CLOSE_MIN = 21 * 60; // นาทีนับจากเที่ยงคืน
+// ── เวลาผลิตงาน Standard (ตารางเจ้าของ 2026-12-17) — ⚠️ admin.html มี stdOwnMin สูตรเดียวกัน แก้ต้องแก้คู่
+//   n = จำนวนรอบ 150 หน้า · ปกติ 60n+30 (1.30/2.30/3.30…) · ด่วน 45n · เข้าเล่ม +30 ทั้งสองแบบ
+function stdEtaMin(n, express, book){ return (express ? n * 45 : n * 60 + 30) + (book ? 30 : 0); }
 function proOpenFrom(ms){ // เวลาที่เริ่มผลิตได้จริง: อยู่ในเวลาผลิต = ทันที · ก่อนเปิด = 08:30 วันนั้น · หลังปิด/วันอาทิตย์ = 08:30 วันทำงานถัดไป
   const d = new Date(ms);
   for (let i = 0; i < 8; i++) {
@@ -1166,7 +1169,7 @@ class App extends React.Component {
       const od = JSON.parse(localStorage.getItem('mp_order') || 'null');
       if (od && od.id) {
         this.setState({
-          order: { id: od.id, total: od.total || 0, times: od.times || ['', '', '', ''], plabel: od.plabel || '', eta: od.eta || null, pickup: !!od.pickup, ts: od.ts || null, express: !!od.express, adjs: od.adjs || [],
+          order: { id: od.id, total: od.total || 0, times: od.times || ['', '', '', ''], plabel: od.plabel || '', eta: od.eta || null, ev: od.ev || 0, pickup: !!od.pickup, ts: od.ts || null, express: !!od.express, adjs: od.adjs || [],
             addr: od.addr || '', phone: od.phone || '', veh: od.veh || '', copies: od.copies || 0, pages: od.pages || 0, fails: od.fails || [], dist: od.dist ?? null, rc: od.rc || null, cp: od.cp || null, unsaved: !!od.unsaved, slipFail: !!od.slipFail },
           trackStep: od.step == null ? 1 : od.step, // step 0 (ยกเลิก) เป็น falsy — ห้ามใช้ || 1
           cancelReason: od.cancelReason || ''
@@ -2214,8 +2217,8 @@ class App extends React.Component {
   // นาทีที่งานด่วนเสร็จไวกว่าปกติ ตามจำนวนหน้ารวมทั้งงาน (เกณฑ์เจ้าของ 2026-09-08): 1–150 หน้า = 15 · 151–300 = 30 · 301 ขึ้นไป = 45 (เพดาน)
   expressSaveMin(){
     const s = this.state;
-    const tp = (s.files || []).reduce((a, f) => a + (f.pages || 1) * this.fileOpt(f).copies, 0); // งานด่วน = Standard เท่านั้น → ชุดรายไฟล์
-    return Math.min(3, Math.max(1, Math.ceil(tp / 150))) * 15;
+    // ส่วนต่าง ปกติ − ด่วน ตามตารางใหม่ (2026-12-17) = 15 นาที/รอบ + 30 · จำกัดไม่เกิน 3 รอบตามเกณฑ์เดิม → 45 / 60 / 75 นาที
+    return Math.min(3, this.stdBlocks()) * 15 + 30;
   }
 
   // วิธีรับของตอนไรเดอร์ไปถึง (ตัวเลือกเสริม ไม่บังคับ — 2026-09-08 ทั้ง Standard+Pro แบบจัดส่ง): 'hand' = รับกับมือ · 'drop' = วางไว้จุดวางของ · '' = ไม่ได้ระบุ
@@ -2290,12 +2293,7 @@ class App extends React.Component {
       if ((bk.minCopies || 1) > 1 && s.copies < bk.minCopies)
         return '📖 เล่ม ' + bk.book + ' รับผลิตขั้นต่ำ ' + bk.minCopies + ' เล่มขึ้นไปครับ — เพิ่มจำนวนเล่มที่ช่อง "จำนวนชุด (สำเนา)" นะครับ 🙏';
     }
-    // โปสเตอร์ A4: รับผลิตขั้นต่ำ 2 แผ่น และจำนวนรวมต้องเป็นเลขคู่ (เจ้าของสั่ง 2026-10-05 — เตือนตอนกดไปต่อ ไม่แปะคำกำกับถาวรบนจอ)
-    if (!skipA4 && s.tier === 'pro' && s.proType === 'poster' && s.proSize === 'A4') {
-      const shts = s.files.reduce((a, f) => a + (f.pages || 1), 0) * Math.max(1, s.copies || 1);
-      if (shts < 2 || shts % 2 !== 0)
-        return '🖼️ โปสเตอร์ A4 รับผลิตขั้นต่ำ 2 แผ่น และจำนวนรวมต้องเป็นเลขคู่ครับ (ตอนนี้ ' + shts + ' แผ่น) — ปรับที่ช่อง "จำนวนชุด (สำเนา)" ได้เลย 🙏';
-    }
+    // โปสเตอร์ A4: เลิกกำหนดขั้นต่ำ 2 แผ่น/เลขคู่แล้ว (เจ้าของสั่ง 2026-12-17) — สั่ง 1 แผ่นได้
     return null;
   }
 
@@ -2538,14 +2536,23 @@ class App extends React.Component {
   }
 
   // เวลาผลิต+ส่งโดยประมาณของงานปัจจุบัน (นาที ยังไม่รวมคิว)
+  // จำนวนรอบผลิต Standard: ทุก 150 หน้า (ทุกไฟล์ × จำนวนชุดของแต่ละไฟล์) = 1 รอบ ขั้นต่ำ 1
+  stdBlocks(){
+    const s = this.state;
+    const tp = (s.files || []).reduce((a, f) => a + (f.pages || 1) * this.fileOpt(f).copies, 0);
+    return Math.max(1, Math.ceil(tp / 150));
+  }
+  // มีไฟล์ไหนเข้าเล่มไหม (เฉพาะแบบเข้าเล่มใน STD_BINDS — เย็บมุมฟรีไม่นับ)
+  stdHasBook(){
+    return (this.state.files || []).some(f => STD_BINDS.some(b => b.k === this.fileOpt(f).bind));
+  }
   etaMinutes(){
     const s = this._ov || this.state;
     if (s.tier !== 'pro') {
-      // งาน Standard: ทุก ๆ 150 หน้า = 1 ชม. ขั้นต่ำ 1 ชม. (นับรวมทุกไฟล์ × จำนวนชุด — นโยบาย 2026-08-27)
-      // งานด่วน (Express): เร่งผลิต — บล็อกละ 45 นาทีแทน 1 ชม. (150 หน้า = 45 นาที · 300 หน้า = 1 ชม.ครึ่ง — นโยบาย 2026-09-05)
-      const tp = (s.files || []).reduce((a, f) => a + (f.pages || 1) * this.fileOpt(f).copies, 0); // × จำนวนชุดของแต่ละไฟล์ (2026-11-02)
-      const per = this.isExpress() ? 45 : 60;
-      return Math.max(1, Math.ceil(tp / 150)) * per;
+      // งาน Standard (ตารางเจ้าของ 2026-12-17): นับทุก 150 หน้า (ทุกไฟล์ × จำนวนชุด) เป็น 1 รอบ
+      //   งานปกติ = 60 นาที/รอบ + 30 (150 หน้า = 1 ชม.ครึ่ง · 300 = 2 ชม.ครึ่ง …) · งานด่วน = 45 นาที/รอบ
+      //   มีไฟล์เข้าเล่ม (สันห่วง/เทปผ้า/สันกาว — เย็บมุมไม่นับ) +30 นาที ทั้งปกติและด่วน · ⚠️ admin.html stdOwnMin ต้องตรงกัน
+      return stdEtaMin(this.stdBlocks(), this.isExpress(), this.stdHasBook());
     }
     // Pro หลายไฟล์: เวลาผลิตรวมของทุกไฟล์ (แต่ละไฟล์คิดตามประเภท/สเปกของตัวเอง)
     if (!this._ov && this.proMulti()) return s.files.reduce((a, f, i) => a + this.withProFiles(this.proSpecOf(i), [f], () => this.etaMinutes()), 0);
@@ -3256,7 +3263,7 @@ class App extends React.Component {
     try { localStorage.setItem('mp_order', JSON.stringify(o)); } catch (e) {}
     clearInterval(this.trackTimer);
     this.setState({
-      order: { id: o.id, total: o.total || 0, times: o.times || ['', '', '', ''], plabel: o.plabel || '', eta: o.eta || null, pickup: !!o.pickup, ts: o.ts || null, express: !!o.express, adjs: o.adjs || [], addr: o.addr || '', phone: o.phone || '', veh: o.veh || '', copies: o.copies || 0, pages: o.pages || 0, fails: o.fails || [], dist: o.dist ?? null, rc: o.rc || null, cp: o.cp || null, unsaved: !!o.unsaved, slipFail: !!o.slipFail },
+      order: { id: o.id, total: o.total || 0, times: o.times || ['', '', '', ''], plabel: o.plabel || '', eta: o.eta || null, ev: o.ev || 0, pickup: !!o.pickup, ts: o.ts || null, express: !!o.express, adjs: o.adjs || [], addr: o.addr || '', phone: o.phone || '', veh: o.veh || '', copies: o.copies || 0, pages: o.pages || 0, fails: o.fails || [], dist: o.dist ?? null, rc: o.rc || null, cp: o.cp || null, unsaved: !!o.unsaved, slipFail: !!o.slipFail },
       trackStep: o.step == null ? 1 : o.step, cancelReason: o.cancelReason || '', chat: [], trackOpen: true, trackMin: false, selfCancelArm: false // ระวัง: step 0 (ยกเลิก) เป็น falsy ห้ามใช้ || 1 · trackOpen true = ใบที่เพิ่งแตะเลือกกางให้เห็นทันทีเสมอ
     }, () => {
       if (this.db && o.step !== 0 && (o.step || 1) < 4) this.startPolling(o.id);
@@ -4172,9 +4179,6 @@ class App extends React.Component {
             const m = this.withProFiles(this.proSpecOf(i), [s.files[i]], () => this.proCheck(i, true));
             if (m) { this.proSelect(i); return this.showToast(m); }
           }
-          // โปสเตอร์ A4 พิมพ์คู่บนแผ่น A3 — นับรวมทุกไฟล์ที่เป็นโปสเตอร์ A4 ต้องได้ ≥2 และเป็นเลขคู่
-          const a4 = s.files.reduce((a, f, i) => { const sp = this.proSpecOf(i); return a + (sp.proType === 'poster' && sp.proSize === 'A4' ? (f.pages || 1) * Math.max(1, sp.copies || 1) : 0); }, 0);
-          if (a4 > 0 && (a4 < 2 || a4 % 2 !== 0)) return this.showToast('🖼️ โปสเตอร์ A4 รับผลิตขั้นต่ำ 2 แผ่น และจำนวนรวมต้องเป็นเลขคู่ครับ (ตอนนี้รวม ' + a4 + ' แผ่น) — ปรับ "จำนวนชุด" ของไฟล์โปสเตอร์ได้เลย 🙏');
         }
         // พิมพ์ผสม: เลขหน้าสีต้องถูกต้อง/ไม่ว่างทุกไฟล์ก่อนไปต่อ (กันคิดเงินเพี้ยน — เจ้าของสั่ง 2026-10-08)
         if (s.tier !== 'pro' && s.ptype === 'mix') {
@@ -4391,6 +4395,7 @@ class App extends React.Component {
         const plabel = s.tier === 'pro' ? 'PRO ' + this.proOrderLabel() : ((PRINT_TYPES.find(t => t.k === s.ptype) || {}).label || '');
         // เวลาคาดว่าจะได้รับ: เวลาฐานตามประเภทงาน (คิวจริงจะบวกเพิ่มตามหลังเมื่อระบบตอบ)
         const etaBaseMin = this.etaMinutes(); // งานด่วน: etaMinutes ลดเวลาผลิตให้แล้ว (45 นาที/150 หน้า)
+        const stdOwnBlocks = s.tier === 'pro' ? 0 : this.stdBlocks(); // ใช้หักส่วนของใบนี้ออกจาก get_queue_load
         // งานด่วน (Express — Standard): ธงตามที่คิดเงินจริง (c.expressFee) — ร้านลัดคิวให้ ไม่บวกเวลาคิว
         const isExp = (c.expressFee || 0) > 0;
         // งาน Pro นับเฉพาะเวลาผลิตของร้าน (จ.–ส. 08:30–21:00): สั่งนอกเวลา = เริ่ม 08:30 วันทำงานถัดไป · ผลิตไม่ทันก่อนปิด = หยุดนับ แล้วนับต่อ 08:30 (เจ้าของสั่ง 2026-12-17)
@@ -4412,11 +4417,11 @@ class App extends React.Component {
           localStorage.setItem('mp_rc', rcSave);
           document.cookie = 'mp_rc_bk=' + encodeURIComponent(rcSave) + ';max-age=31536000;path=/;SameSite=Lax'; // สำรองคุกกี้ 1 ปี
         } catch (e) {}
-        this.setState({ order: { id, total: c.grandTotal, times: [t0, '', '', ''], plabel, eta, pickup, ts, express: isExp, addr: oaddr, phone: s.phone, veh: oveh, copies: this.proMulti() ? 1 : s.tier === 'pro' ? s.copies : (this.stdCopies() || 1), pages: c.totalPages, dist: s.distKm, rc: rcReq, cp: cpUsed }, trackStep: 1, cancelReason: '', screen: 'track',
+        this.setState({ order: { id, total: c.grandTotal, times: [t0, '', '', ''], plabel, eta, ev: 2, pickup, ts, express: isExp, addr: oaddr, phone: s.phone, veh: oveh, copies: this.proMulti() ? 1 : s.tier === 'pro' ? s.copies : (this.stdCopies() || 1), pages: c.totalPages, dist: s.distKm, rc: rcReq, cp: cpUsed }, trackStep: 1, cancelReason: '', screen: 'track',
           files: [], proActive: 0, stepMax: 0, slip: null, copies: 1, bind: 'none', express: false, handoff: '', tier: 'standard', ptype: 'bw', paper: 'A4', sides: 1, orient: 'portrait', nup: 1, note: '', shipNote: '', proPickup: false, stdPickup: false, recvSel: false, vehSel: false, proLam: 'none', proSpecial: false, proStaple: false, proStand: false, proSqm: 1, vehicle: 'bike', trackOpen: false, trackMin: false, histOpen: null, chatFor: null, chatFrom: 'track', selfCancelArm: false, couponCode: '', couponOk: null, cpAuto: '' });
         // จำออเดอร์ไว้ในเครื่อง — ปิดเว็บแล้วกลับมา การติดตามยังอยู่
         try {
-          const nod = { id, total: c.grandTotal, times: [t0, '', '', ''], step: 1, plabel, eta, pickup, ts, express: isExp, addr: oaddr, phone: s.phone, veh: oveh, copies: this.proMulti() ? 1 : s.tier === 'pro' ? s.copies : (this.stdCopies() || 1), pages: c.totalPages, dist: s.distKm, rc: rcReq, cp: cpUsed, pts: this.perkUid() ? this.ptsFor(c) : 0 };
+          const nod = { id, total: c.grandTotal, times: [t0, '', '', ''], step: 1, plabel, eta, ev: 2, pickup, ts, express: isExp, addr: oaddr, phone: s.phone, veh: oveh, copies: this.proMulti() ? 1 : s.tier === 'pro' ? s.copies : (this.stdCopies() || 1), pages: c.totalPages, dist: s.distKm, rc: rcReq, cp: cpUsed, pts: this.perkUid() ? this.ptsFor(c) : 0 };
           localStorage.setItem('mp_order', JSON.stringify(nod));
           this.upsertOrderList(nod); // สั่งหลายใบไล่เลี่ยกัน — ทุกใบอยู่ในลิสต์ติดตาม
         } catch (e) {}
@@ -4432,7 +4437,8 @@ class App extends React.Component {
             if (s.tier !== 'pro') {
               // คิวงาน Standard: บวกเวลาผลิตจริงของทุกใบที่ค้างอยู่ (สั่งก่อนได้ก่อน) — RPC คืนนาทีรวมของงานค้างรวมใบนี้
               const r = await this.db.rpc('get_queue_load');
-              if (!r.error && r.data != null) eta2 = etaStart + Math.max(Number(r.data) || 0, etaBaseMin) * 60000;
+              // RPC นับรวมใบนี้ที่ 60 นาที/150 หน้า → หักส่วนของใบนี้ออกเหลือ "งานที่รออยู่ก่อน" แล้วบวกเวลาผลิตจริงของใบนี้ (ตรงกับหลังบ้าน dueInfo)
+              if (!r.error && r.data != null) eta2 = etaStart + (Math.max(0, (Number(r.data) || 0) - stdOwnBlocks * 60) + etaBaseMin) * 60000;
             }
             if (eta2 == null) { // งาน Pro หรือฟังก์ชันคิวใหม่ยังไม่ติดตั้ง — วิธีเดิม: บวกใบละ 15 นาที
               const { data, error } = await this.db.rpc('get_queue_count');
@@ -4550,7 +4556,10 @@ class App extends React.Component {
           return '🛵 ไรเดอร์กำลังไปหาคุณ · 🕐 เวลาจัดส่งโดยประมาณ ' + lo + '-' + hi + ' นาที (' + vehName + ')';
         }
         const base = (s.order && s.order.unsaved) ? '⏳ กำลังส่งออเดอร์ไปที่ร้าน (เน็ตสะดุด — ระบบส่งซ้ำให้อัตโนมัติ)' : step === 3 ? '🛵 ไรเดอร์กำลังไปหาคุณ' : step === 2 ? (isPro ? '🖨️ กำลังผลิตสินค้าของคุณ' : '🖨️ กำลังพิมพ์เอกสารของคุณ') : '✅ ร้านรับออเดอร์แล้ว';
-        const eta = s.order && s.order.eta;
+        // ออเดอร์ Standard งานปกติที่สั่งก่อนใช้ตารางเวลาใหม่ (2026-12-17 · ไม่มี ev) — เวลาในเครื่องลูกค้าคิดแบบเก่า 60 นาที/150 หน้า → บวก 30 นาทีให้ตรงเกณฑ์ใหม่ (เจ้าของสั่ง ใช้กับออเดอร์ที่กำลังผลิตด้วย)
+        //   (เข้าเล่ม +30 ของออเดอร์เก่าบวกให้ไม่ได้ — เครื่องลูกค้าไม่ได้เก็บว่าเข้าเล่มไหม · หลังบ้านคิดครบเพราะเห็นไฟล์)
+        const eta0 = s.order && s.order.eta;
+        const eta = eta0 && !s.order.ev && !(s.order.plabel || '').startsWith('PRO') && !s.order.express ? eta0 + 30 * 60000 : eta0; // isPro รวมงานมารับเองด้วย — แยก Pro ด้วย plabel
         if (!eta) return base;
         // ช่วงเวลาแบบ กี่โมง–กี่โมง: ผลิตเสร็จ (eta) + เวลาเดินทางตามพาหนะ (มอไซค์ 10-25 · รถยนต์ 25-45 · มารับเอง 0-15 นาที)
         const carV = /รถยนต์|🚗/.test((s.order && s.order.veh) || '');

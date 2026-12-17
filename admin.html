@@ -1813,12 +1813,15 @@ function leadMinutes(o){
 
 // ── กำหนดเวลาของแต่ละใบ = เวลาที่หน้าบ้านบอกลูกค้า (เจ้าของสั่ง 2026-11-02: นับถอยหลังกระตุ้นทีมผลิต/จัดส่ง) ──
 // หน้าบ้านไม่ได้บันทึกเวลาคาดว่าได้รับลงฐานข้อมูล → คำนวณซ้ำด้วยสูตรเดียวกับ index.html (etaMinutes + get_queue_load + etaLabel)
-//   ผลิต: ทุก 150 หน้า (× จำนวนชุด) = 60 นาที ขั้นต่ำ 60 · งานด่วน 45 นาที/150 หน้า และไม่ต่อคิว
+//   ผลิต (ตารางเจ้าของ 2026-12-17 · stdOwnMin = stdEtaMin ใน index.html): n = รอบละ 150 หน้า (× จำนวนชุด) ขั้นต่ำ 1
+//     ปกติ 60n+30 นาที · งานด่วน 45n และไม่ต่อคิว · มีไฟล์เข้าเล่ม (ไม่นับเย็บมุม) +30 ทั้งสองแบบ
 //   คิว: เวลาผลิตของงาน Standard ที่ยังไม่ออกส่ง ณ ตอนลูกค้าสั่ง (นับแบบ get_queue_load = 60 นาที/150 หน้า)
 //   ปลายช่วงที่บอกลูกค้า: มอเตอร์ไซค์ +25 · รถยนต์ +45 · มารับเอง "งานเสร็จ" +15
 const DUE_TRAVEL = { bike: 25, car: 45, pickup: 15 };
 const duePages = (o) => { const fs = o.files || []; return fs.length ? fs.reduce((a, f) => a + (f.pages || 1) * Math.max(1, f.copies || o.copies || 1), 0) : Math.max(1, o.copies || 1); };
 const prodBlocks = (o) => Math.max(1, Math.ceil(duePages(o) / 150));
+const dueBook = (o) => { const fs = o.files || []; return (fs.length ? fs.map(f => f.bind || o.bind) : [o.bind]).some(b => b && b !== 'none' && b !== 'corner'); };
+const stdOwnMin = (o) => { const n = prodBlocks(o); return (o.express ? n * 45 : n * 60 + 30) + (dueBook(o) ? 30 : 0); };
 // times[i] เก็บแค่ HH:MM → เวลาจริง (นับไปข้างหน้าจากตอนสั่ง ข้ามเที่ยงคืนได้ สมมติไม่เกิน 24 ชม. แบบเดียวกับ leadMinutes)
 function stampAt(o, i){
   const t = (o.times || [])[i];
@@ -1916,7 +1919,7 @@ function dueInfo(o, idx){
   }
   // เริ่มนับตอนออเดอร์ถึงร้าน (created_at) — ไม่ใช่ตอนลูกค้ากดยืนยัน: ถ้าเน็ตลูกค้าสะดุดจนส่งช้า ทีมไม่ควรเสียเวลาส่วนนั้น
   const start = new Date(o.created_at); start.setSeconds(0, 0);
-  const own = prodBlocks(o) * (o.express ? 45 : 60);
+  const own = stdOwnMin(o);
   let queue = 0;
   if (!o.express) {
     const T = new Date(o.created_at).getTime();
