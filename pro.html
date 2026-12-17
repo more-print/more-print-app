@@ -906,6 +906,7 @@ function ProOrder({ o, idx, isOwner, payoutReady, onPrice, onPayout, onAdvance, 
         {o.slip_path && !o.files_purged_at && fileUrl(o.slip_path) && (
           <div style={css("display:flex;gap:10px;font-size:12px")}>
             <span style={css("flex:none;width:76px;color:var(--sub);font-weight:600")}>{FI.receipt(13)} สลิป</span>
+            {isOwner && /slip-noqr\./.test(o.slip_path) && <span style={css("flex:none;align-self:flex-start;padding:3px 7px;border-radius:7px;background:#FDECEA;color:#C62828;font-size:11px;font-weight:700")}>⚠️ ไม่พบ QR — ตรวจยอดโอน</span>}
             {isOwner
               ? <StoredImg url={fileUrl(o.slip_path)} alt="สลิป" style={css("max-width:110px;max-height:140px;border-radius:9px;border:1px solid var(--line);display:block;background:var(--soft)")} caption={<span style={css("font-size:10.5px;color:var(--acc);font-weight:600")}>เปิดดูเต็มจอ</span>} fallback="🧾 ไฟล์สลิปไม่พร้อมใช้งาน (ถูกลบออกจากคลังแล้ว)"/>
               : <StoredLink url={fileUrl(o.slip_path)} style={css("font-weight:700;color:var(--acc)")} missingLabel="🧾 ไฟล์สลิปไม่พร้อมใช้งาน">เปิดดูสลิปโอนเงินของลูกค้า →</StoredLink>}

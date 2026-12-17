@@ -1420,7 +1420,7 @@ function OrderCard({ o, idx, due, onAdvance, onRetreat, onApplyEdits, onCancel, 
             <div key={i} style={css("display:flex;gap:10px")}><span style={css("flex:none;width:72px;color:var(--sub);font-weight:600")}>{l}</span><div style={css("flex:1;min-width:0;line-height:1.5")}>{v}</div></div>
           ))}
           {o.slip_path && <div style={css("display:flex;gap:10px")}><span style={css("flex:none;width:72px;color:var(--sub);font-weight:600")}>สลิป</span>
-            <div style={css("flex:1;min-width:0")}><StoredImg url={fileUrl(o.slip_path)} alt="สลิปโอนเงิน" style={css("max-width:170px;max-height:220px;border-radius:10px;border:1px solid var(--line)")}/></div></div>}
+            <div style={css("flex:1;min-width:0")}>{slipNoQr(o.slip_path) && <div style={css("margin-top:4px;padding:6px 9px;border-radius:8px;background:#FDECEA;color:#C62828;font-size:11.5px;font-weight:700;line-height:1.45")}>⚠️ ระบบไม่พบ QR ในสลิปนี้ (ลูกค้ายืนยันว่าเป็นสลิปจริง) — ตรวจยอดโอนก่อนพิมพ์</div>}<StoredImg url={fileUrl(o.slip_path)} alt="สลิปโอนเงิน" style={css("max-width:170px;max-height:220px;border-radius:10px;border:1px solid var(--line)")}/></div></div>}
           <button disabled={busy} onClick={askDelete} style={{ marginTop: '4px', height: '38px', border: 'none', borderRadius: '10px', fontSize: '12.5px', fontWeight: 700, cursor: 'pointer',
             background: confirmDel ? '#c92a2a' : '#ffe3e3', color: confirmDel ? '#fff' : '#c92a2a' }}>{busy ? 'กำลังลบ…' : confirmDel ? 'แน่ใจนะ? กดอีกครั้งเพื่อลบถาวร' : 'ลบออเดอร์นี้ (บันทึกผิด)'}</button>
         </div>
@@ -1534,7 +1534,7 @@ function OrderCard({ o, idx, due, onAdvance, onRetreat, onApplyEdits, onCancel, 
             {o.files_purged_at
               ? <div style={css("margin-top:4px;font-size:11.5px;color:var(--sub)")}>🧹 สลิปถูกล้างตามรอบเก็บไฟล์ 7 วันหลังส่งสำเร็จ</div>
               : fileUrl(o.slip_path)
-              ? <div style={css("margin-top:6px")}><StoredImg url={fileUrl(o.slip_path)} alt="สลิปโอนเงิน" style={css("max-width:170px;max-height:220px;border-radius:10px;border:1px solid var(--line);display:block;background:var(--soft)")} caption={<div style={css("font-size:11px;color:var(--acc);margin-top:4px;font-weight:600")}>แตะเพื่อดูรูปเต็ม</div>} fallback="🧾 ไฟล์สลิปไม่พร้อมใช้งาน (ถูกลบออกจากคลังแล้ว) — ยอดเงินในระบบยังอยู่ครบ"/></div>
+              ? <div style={css("margin-top:6px")}>{slipNoQr(o.slip_path) && <div style={css("margin-top:4px;padding:6px 9px;border-radius:8px;background:#FDECEA;color:#C62828;font-size:11.5px;font-weight:700;line-height:1.45")}>⚠️ ระบบไม่พบ QR ในสลิปนี้ (ลูกค้ายืนยันว่าเป็นสลิปจริง) — ตรวจยอดโอนก่อนพิมพ์</div>}<StoredImg url={fileUrl(o.slip_path)} alt="สลิปโอนเงิน" style={css("max-width:170px;max-height:220px;border-radius:10px;border:1px solid var(--line);display:block;background:var(--soft)")} caption={<div style={css("font-size:11px;color:var(--acc);margin-top:4px;font-weight:600")}>แตะเพื่อดูรูปเต็ม</div>} fallback="🧾 ไฟล์สลิปไม่พร้อมใช้งาน (ถูกลบออกจากคลังแล้ว) — ยอดเงินในระบบยังอยู่ครบ"/></div>
               : <div>
                   {/* สลิปแนบครั้งแรกไม่สำเร็จ — ลองหาไฟล์ที่ลูกค้ากดส่งใหม่ (<รหัส>/slip-re.jpg): โหลดได้ = โชว์แทน + ซ่อนป้ายเตือน (2026-09-15) */}
                   <a href={fileUrl(o.id.replace('#', '') + '/slip-re.jpg')} target="_blank" rel="noreferrer" style={css("display:none;margin-top:6px;text-decoration:none")}>
@@ -1819,6 +1819,8 @@ function leadMinutes(o){
 //   ปลายช่วงที่บอกลูกค้า: มอเตอร์ไซค์ +25 · รถยนต์ +45 · มารับเอง "งานเสร็จ" +15
 const DUE_TRAVEL = { bike: 25, car: 45, pickup: 15 };
 const duePages = (o) => { const fs = o.files || []; return fs.length ? fs.reduce((a, f) => a + (f.pages || 1) * Math.max(1, f.copies || o.copies || 1), 0) : Math.max(1, o.copies || 1); };
+// สลิปที่ลูกค้ากด "ใช้รูปนี้" ทั้งที่ระบบไม่พบ QR (index.html ตั้งชื่อไฟล์ slip-noqr.*) — ทีมต้องตรวจยอดเอง (เจ้าของสั่ง 2026-12-17)
+const slipNoQr = (p) => /slip-noqr\./.test(String(p || ''));
 const prodBlocks = (o) => Math.max(1, Math.ceil(duePages(o) / 150));
 const dueBook = (o) => { const fs = o.files || []; return (fs.length ? fs.map(f => f.bind || o.bind) : [o.bind]).some(b => b && b !== 'none' && b !== 'corner'); };
 const stdOwnMin = (o) => { const n = prodBlocks(o); return (o.express ? n * 45 : n * 60 + 30) + (dueBook(o) ? 30 : 0); };
