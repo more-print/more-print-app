@@ -90,16 +90,14 @@
   .mp-desk .mp-flowscr{display:grid !important;grid-template-columns:minmax(0,1fr) 380px;gap:28px !important;align-items:start;padding:22px 0 30px !important}
   .mp-desk .mp-flowmain{display:flex;flex-direction:column;gap:14px;min-width:0}
   .mp-desk .mp-side{display:flex;flex-direction:column;gap:14px;position:sticky;top:96px;min-width:0}
-  .mp-desk .mp-h-banners > div:not(:only-child){width:calc(50% - 5px) !important}
   .mp-desk .mp-clip{width:168px !important}
   .mp-desk .mp-shot{width:200px !important}
-  .mp-desk .mp-h-reviews{display:grid;grid-template-columns:380px minmax(0,1fr);column-gap:24px;align-items:start;padding-top:40px !important}
-  .mp-desk .mp-h-reviews > :first-child{grid-column:1 / -1;font-size:22px !important;margin-bottom:16px !important}
-  .mp-desk .mp-h-reviews > .mp-rv-l{grid-column:1}
-  .mp-desk .mp-h-reviews > .mp-revlist{grid-column:2;grid-row:2 / span 2}
-  .mp-desk .mp-h-reviews .mp-revlist{display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px !important}
-  .mp-desk .mp-h-reviews .mp-revlist > :first-child{grid-column:1 / -1}
-  .mp-desk .mp-h-reviews .mp-revlist > button{grid-column:1 / -1}
+  /* รีวิวบนสุดหน้าแรก (เจ้าของสั่ง 2026-12-17) — แผงรีวิวที่กดขยาย: คอมแบ่ง 2 คอลัมน์ (รายการรีวิว | ช่องให้คะแนน) */
+  .mp-desk .mp-revpanel{display:grid !important;grid-template-columns:minmax(0,1fr) 340px;gap:16px 22px;align-items:start}
+  .mp-desk .mp-revpanel .mp-revlist{display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px !important}
+  .mp-desk .mp-revpanel .mp-revlist > :first-child,.mp-desk .mp-revpanel .mp-revlist > button{grid-column:1 / -1}
+  @keyframes mpRvIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+  .mp-rvq{animation:mpRvIn .45s ease both}
   /* จอคอมเล็ก (1024–1199px): แถบเมนูบนแน่นขึ้น — ซ่อนคำโปรยใต้โลโก้ + ลดช่องไฟ กันปุ่มขวาล้นจอ (พบ 2026-11-17) */
   @media(max-width:1199px){ .mp-dhead-sub{display:none} .mp-dhead-in{gap:18px !important;padding:0 20px !important} .mp-dhead-nav{gap:18px !important} }
   .mp-dnav{position:relative;cursor:pointer;font-size:14.5px;font-weight:700;color:rgba(255,255,255,.78);padding:8px 2px;white-space:nowrap}
@@ -150,7 +148,7 @@ const CONFIG = { nightOverride: 'auto', nightFee: 19, expressFee: 20, expressEna
   etaStandardMin: 45, queuePerOrderMin: 15,
   cancelWindowMin: 10, // ลูกค้ายกเลิกเองได้ภายในกี่นาทีหลังชำระ (ต้องยังสถานะ "รับออเดอร์") — SQL customer_cancel ใช้เลขเดียวกัน แก้ต้องแก้คู่กัน
   // นาทีผลิตงาน Pro "ต่อแผ่น/ต่อหน่วย" ตามตารางเจ้าของ 2026-09-15 (เพลท/โปสเตอร์แยกตามขนาด · นามบัตรต่อ 100 ใบ · Standy ต่อชิ้น · พับครึ่ง 1 แผ่น = 4 หน้า) — เคลือบไม่ว่าหน้าเดียว/หน้า-หลัง +lamExtra นาทีอัตโนมัติ · คิวค้างบวกเพิ่ม queuePerOrderMin ต่อใบ
-  etaProMin: { plate: { A4: 60, A3: 60, A2: 90, A1: 120, A0: 180 }, poster: { A4: 45, A3: 45, A2: 60, A1: 45, A0: 45 }, postcard: 90, foldbook: 90, portfolio: 60, sticker: 90, namecard: 90, vinyl: 90, standee: 90, blueprint: 90, lamExtra: 15 } };
+  etaProMin: { plate: { A4: 60, A3: 60, A2: 90, A1: 120, A0: 180 }, poster: { A4: 45, A3: 45, A2: 60, A1: 90, A0: 120 }, postcard: 90, foldbook: 90, portfolio: 60, sticker: 90, namecard: 90, vinyl: 90, standee: 90, blueprint: 90, lamExtra: 15 } };
 
 
 // ── ไอคอนแถบเมนูล่าง (SVG ฝังในไฟล์ — คมทุกขนาด + เปลี่ยนสีตามแท็บที่เลือกอัตโนมัติ) ──
@@ -539,6 +537,34 @@ const BANNER_THEMES = {
   blue: 'linear-gradient(135deg,#1c7ed6,#0b4f8c)',
   alert: 'linear-gradient(135deg,#e03131,#8f1414)' // ประกาศแจ้งปัญหา/ล่าช้าจากหลังบ้าน
 };
+// แถบประกาศบนสุดของหน้าแรกโหมดคอม (เจ้าของสั่ง 2026-12-17): [พื้น, ตัวหนังสือ] — สีน้ำเงินแบรนด์เป็นแถบเหลือง
+// เพราะอยู่ระหว่างแถบเมนูน้ำเงินกับฮีโร่น้ำเงิน (ถ้าใช้น้ำเงินจะกลืนหายไป)
+const BANNER_RIBBON = { green: ['#FADF29', '#0B1E4A'], blue: ['#FADF29', '#0B1E4A'], orange: [BANNER_THEMES.orange, '#fff'], dark: [BANNER_THEMES.dark, '#fff'], alert: [BANNER_THEMES.alert, '#fff'] };
+
+// ── เวลาผลิตงาน Pro (ร้านพาร์ทเนอร์): จ.–ส. 08:30–21:00 · อาทิตย์หยุด — แก้เวลาที่ 2 ค่านี้จุดเดียว (เจ้าของขยายปิดจาก 17:00 → 21:00 เมื่อ 2026-12-17)
+//    ⚠️ admin.html มีชุดเดียวกัน (PRO_OPEN_MIN/PRO_CLOSE_MIN/proOpenFrom/proWorkEnd) ใช้ขึ้นเวลาเตือนทีม — แก้ต้องแก้คู่
+const PRO_OPEN_MIN = 8 * 60 + 30, PRO_CLOSE_MIN = 21 * 60; // นาทีนับจากเที่ยงคืน
+function proOpenFrom(ms){ // เวลาที่เริ่มผลิตได้จริง: อยู่ในเวลาผลิต = ทันที · ก่อนเปิด = 08:30 วันนั้น · หลังปิด/วันอาทิตย์ = 08:30 วันทำงานถัดไป
+  const d = new Date(ms);
+  for (let i = 0; i < 8; i++) {
+    const m = d.getHours() * 60 + d.getMinutes();
+    if (d.getDay() !== 0 && m >= PRO_OPEN_MIN && m < PRO_CLOSE_MIN) return d.getTime();
+    if (d.getDay() !== 0 && m < PRO_OPEN_MIN) break;
+    d.setDate(d.getDate() + 1); d.setHours(0, 0, 0, 0);
+  }
+  d.setHours(Math.floor(PRO_OPEN_MIN / 60), PRO_OPEN_MIN % 60, 0, 0);
+  return d.getTime();
+}
+function proWorkEnd(ms, mins){ // บวกนาทีผลิตเฉพาะในเวลาผลิต — ถึงเวลาปิดยังไม่เสร็จ หยุดนับแล้วนับต่อ 08:30 วันทำงานถัดไป (เจ้าของสั่ง 2026-12-17)
+  let t = proOpenFrom(ms), left = Math.max(0, mins || 0);
+  for (let i = 0; i < 500 && left > 0; i++) {
+    const close = new Date(t); close.setHours(Math.floor(PRO_CLOSE_MIN / 60), PRO_CLOSE_MIN % 60, 0, 0);
+    const room = (close.getTime() - t) / 60000;
+    if (left <= room) return t + left * 60000;
+    left -= room; t = proOpenFrom(close.getTime());
+  }
+  return t;
+}
 
 // Copy an inline CSS string verbatim into a React style object.
 function css(str){
@@ -655,11 +681,13 @@ function CpStub({ c, notch }){
     </div>
   );
 }
-function MpPerks({ v }){
+function MpPerks({ v, part }){ // part: ไม่ใส่ = แต้ม+คูปอง (มือถือ) · 'points' / 'coupons' = แยกชิ้น (หน้าแรกโหมดคอม)
   const [now, setNow] = React.useState(Date.now());
   const waiting = v.cpBoard.some(c => c.starts_at && new Date(c.starts_at).getTime() > now);
   React.useEffect(() => { if (!waiting) return; const id = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(id); }, [waiting]);
   if (!v.perkOn) return null;
+  if (part === 'coupons' && !v.cpBoard.length) return null;
+  const showPts = part !== 'coupons', showCp = part !== 'points';
   const bal = v.pts ? +v.pts.balance || 0 : 0;
   const rewards = v.ptsRewards;
   const next = rewards.filter(r => r.cost > bal).sort((a, b) => a.cost - b.cost)[0];
@@ -669,10 +697,39 @@ function MpPerks({ v }){
   const yel = css("flex:none;height:36px;padding:0 16px;border:none;border-radius:11px;background:#FADF29;color:#0B1E4A;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit");
   const sh = v.perkSheet;
   const endOfDay = new Date(now); endOfDay.setHours(23, 59, 59, 999);
+  // แต้มสะสมแบบแถบแนวนอน — หน้าแรกโหมดคอม อยู่บนสุดข้างแถบรีวิว (เจ้าของสั่ง 2026-12-17)
+  const deskBar = v.desk && part === 'points' && (
+    <div style={css("flex:1;position:relative;overflow:hidden;border-radius:16px;padding:14px 18px;color:#fff;background:linear-gradient(135deg,#004FD6 0%,#0B3FA8 55%,#0B1E4A 100%);box-shadow:0 6px 18px rgba(0,79,214,.28);display:flex;align-items:center;gap:14px;box-sizing:border-box")}>
+      <div style={css("position:absolute;right:-26px;top:-38px;width:112px;height:112px;border-radius:50%;background:rgba(250,223,41,.16)")}/>
+      <div style={css("position:absolute;right:120px;bottom:-46px;width:84px;height:84px;border-radius:50%;background:rgba(255,255,255,.07)")}/>
+      <div style={css("position:relative;flex:none;width:46px;height:46px;border-radius:50%;background:rgba(250,223,41,.18);display:flex;align-items:center;justify-content:center")}>{fi('star', 22, '#FADF29')}</div>
+      <div style={css("position:relative;flex:1;min-width:0")}>
+        <div style={css("font-size:12px;font-weight:700;color:#FADF29")}>แต้มสะสม MORE PRINT</div>
+        {v.perkLine
+          ? <React.Fragment>
+              <div style={css("margin-top:1px;display:flex;align-items:baseline;gap:6px;min-width:0")}>
+                <span style={css("font-size:24px;font-weight:800;font-family:'IBM Plex Mono',monospace;line-height:1.15")}>{bal}</span><span style={css("font-size:13px;font-weight:700")}>แต้ม</span>
+                <span style={css("font-size:12px;font-weight:600;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0")}>{canNow > 0 ? '🎉 แลกได้แล้ว ' + canNow + ' รายการ' : next ? 'อีก ' + (next.cost - bal) + ' แต้ม แลก' + next.title : ''}</span>
+              </div>
+              {next && <div style={css("margin-top:5px;height:5px;border-radius:3px;background:rgba(255,255,255,.22);overflow:hidden")}><div style={{ width: Math.min(100, Math.round(bal / next.cost * 100)) + '%', height: '100%', background: '#FADF29', borderRadius: '3px' }}/></div>}
+            </React.Fragment>
+          : <React.Fragment>
+              <div style={css("margin-top:2px;font-size:14.5px;font-weight:800;line-height:1.45")}>ค่าพิมพ์ทุก ฿{v.ptsRate} = 1 แต้ม</div>
+              <div style={css("font-size:12px;opacity:.88;line-height:1.5")}>{v.loggedIn ? 'สะสมได้เฉพาะบัญชีที่เข้าสู่ระบบด้วย LINE' : 'สะสมแลกส่งฟรีหรือส่วนลดได้'}</div>
+            </React.Fragment>}
+      </div>
+      {v.perkLine
+        ? <div style={css("position:relative;flex:none;display:flex;flex-direction:column;gap:6px")}>
+            <button onClick={() => v.setPerkSheet({ k: 'rewards' })} style={css("height:32px;padding:0 14px;border:none;border-radius:10px;background:#FADF29;color:#0B1E4A;font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit")}>แลกแต้ม</button>
+            <button onClick={() => v.setPerkSheet({ k: 'hist' })} style={css("height:30px;padding:0 12px;border:1px solid rgba(255,255,255,.45);border-radius:10px;background:transparent;color:#fff;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit")}>ประวัติแต้ม</button>
+          </div>
+        : !v.loggedIn && <button onClick={v.goLogin} style={css("position:relative;flex:none;height:38px;padding:0 14px;border:none;border-radius:11px;background:#06C755;color:#fff;font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap")}>เข้าสู่ระบบด้วย LINE</button>}
+    </div>
+  );
   return (
-    <div style={css("margin:14px 20px 0;display:grid;gap:12px;grid-template-columns:" + (v.desk ? "minmax(0,340px) minmax(0,1fr);align-items:start" : "minmax(0,1fr)"))}>
-      {/* แต้มสะสม — การ์ดสมาชิกสีแบรนด์ */}
-      <div style={css("position:relative;overflow:hidden;border-radius:18px;padding:16px 18px;color:#fff;background:linear-gradient(135deg,#004FD6 0%,#0B3FA8 55%,#0B1E4A 100%);box-shadow:0 6px 18px rgba(0,79,214,.28)")}>
+    <div style={css(part === 'coupons' ? "margin-top:14px" : part === 'points' ? "display:flex;flex-direction:column;min-width:0" : "margin:14px 20px 0;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)")}>
+      {/* แต้มสะสม — การ์ดสมาชิกสีแบรนด์ (มือถือ) / แถบแนวนอน (หน้าแรกโหมดคอม) */}
+      {showPts && (deskBar || <div style={css("position:relative;overflow:hidden;border-radius:18px;padding:16px 18px;color:#fff;background:linear-gradient(135deg,#004FD6 0%,#0B3FA8 55%,#0B1E4A 100%);box-shadow:0 6px 18px rgba(0,79,214,.28)")}>
         <div style={css("position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:rgba(250,223,41,.16)")}/>
         <div style={css("position:absolute;right:30px;bottom:-40px;width:90px;height:90px;border-radius:50%;background:rgba(255,255,255,.07)")}/>
         <div style={css("position:relative;display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:#FADF29")}><span style={css("display:flex")}>{fi('star', 16, '#FADF29')}</span>แต้มสะสม MORE PRINT</div>
@@ -696,9 +753,9 @@ function MpPerks({ v }){
                 ? <button onClick={v.goLogin} style={css("margin-top:11px;height:38px;padding:0 16px;border:none;border-radius:11px;background:#06C755;color:#fff;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit")}>เข้าสู่ระบบด้วย LINE เพื่อสะสมแต้ม</button>
                 : <div style={css("margin-top:6px;font-size:12px;opacity:.85")}>สะสมแต้มได้เฉพาะบัญชีที่เข้าสู่ระบบด้วย LINE ครับ</div>}
             </div>}
-      </div>
+      </div>)}
       {/* คูปองวันนี้ — แถบหัวสีเหลือง + ตั๋วสีตามประเภท */}
-      {v.cpBoard.length > 0 && (
+      {showCp && v.cpBoard.length > 0 && (
         <div style={css("border:1px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden;box-shadow:var(--shadow)")}>
           <div style={css("background:#FADF29;color:#0B1E4A;padding:10px 16px;display:flex;align-items:center;gap:7px;flex-wrap:wrap")}>
             <span style={css("display:flex")}>{fi('tag', 17, '#0B1E4A')}</span>
@@ -743,7 +800,7 @@ function MpPerks({ v }){
         </div>
       )}
       {/* หน้าต่างแลกแต้ม / ยืนยัน / ประวัติ */}
-      {sh && (
+      {showPts && sh && (
         <div onClick={() => v.setPerkSheet(null)} style={css("position:fixed;inset:0;z-index:1250;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center")}>
           <div onClick={e => e.stopPropagation()} style={css("width:100%;max-width:480px;max-height:85vh;overflow-y:auto;background:var(--card);border-radius:18px 18px 0 0;padding:18px 18px 26px;box-sizing:border-box")}>
             <div style={css("display:flex;align-items:center;gap:8px")}>
@@ -793,6 +850,99 @@ function MpPerks({ v }){
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+// ── รีวิวบนสุดหน้าแรก (เจ้าของสั่ง 2026-12-17): ย้ายจากท้ายหน้ามาไว้ใต้แบนเนอร์ประกาศ (ทั้งมือถือและคอม) ให้ลูกค้าใหม่มั่นใจตั้งแต่แรก
+//    ปกติย่อเป็นแถบเล็ก ไม่ดันปุ่มสั่งพิมพ์ลงไปไกล · กดขยาย = MpRevPanel (รายการรีวิว + ช่องให้คะแนน — ของเดิมจากท้ายหน้า)
+const RvStars = ({ n, size }) => <span style={{ color: '#f5a623', fontSize: size || '13px', letterSpacing: '1px', lineHeight: 1, whiteSpace: 'nowrap' }}>{'★'.repeat(n)}<span style={{ color: 'var(--line)' }}>{'★'.repeat(5 - n)}</span></span>;
+function MpRevQuote({ list, desk }){ // รีวิวที่มีข้อความ หมุนเปลี่ยนเองทุก 4.5 วิ
+  const [i, setI] = React.useState(0);
+  React.useEffect(() => { if (list.length < 2) return; const id = setInterval(() => setI(x => x + 1), 4500); return () => clearInterval(id); }, [list.length]);
+  const r = list.length ? list[i % list.length] : null;
+  if (!r) return <div style={css("font-size:12.5px;color:var(--sub)")}>ลูกค้าให้คะแนนร้านเราแล้ว — กดดูรีวิวได้เลยครับ</div>;
+  return (
+    <div key={i} className="mp-rvq" style={css("min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.5;font-size:" + (desk ? "14px" : "12.5px"))}>
+      <span style={css("font-weight:600;color:var(--ink)")}>“{r.comment}”</span>
+      <span style={css("color:var(--sub);margin-left:6px")}>— คุณ{r.name}{r.real && r.ptype ? ' · งาน' + r.ptype : ''}</span>
+    </div>
+  );
+}
+function MpRevBar({ v }){
+  const n = Math.round(+v.revAvg), has = v.revCount > 0, d = v.desk;
+  const card = "background:var(--card);border:1px solid var(--line);border-radius:" + (d ? "16px" : "14px") + ";box-shadow:var(--shadow);box-sizing:border-box;min-width:0;";
+  const tgl = (label, on, fn) => <button onClick={fn} style={css("flex:none;height:34px;padding:0 13px;border:1px solid " + (on ? "var(--acc)" : "var(--line)") + ";border-radius:10px;background:" + (on ? "var(--accSoft)" : "var(--soft)") + ";color:var(--acc);font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap")}>{label}</button>;
+  const openBtn = tgl(v.revOpen ? 'ย่อ ▴' : has ? 'ดูรีวิว ▾' : 'เขียนรีวิว ▾', v.revOpen, v.toggleRevOpen);
+  // คะแนนเฉลี่ย + รีวิวจริงหมุนเปลี่ยนเอง (เจ้าของเลือกแบบนี้ 2026-12-17 จาก 3 แบบ)
+  const quotes = v.reviews.filter(r => (r.comment || '').trim()).slice(0, 8);
+  const score = (
+    <div style={css("flex:none;display:flex;align-items:center;gap:8px")}>
+      <span style={css("font-size:" + (d ? "24px" : "18px") + ";font-weight:800;line-height:1;font-family:'IBM Plex Mono',monospace")}>{has ? v.revAvg : '–'}</span>
+      <div>
+        <RvStars n={has ? n : 0} size={d ? '14px' : '12.5px'}/>
+        <div style={css("margin-top:3px;font-size:" + (d ? "12px" : "11px") + ";font-weight:700;color:var(--sub);white-space:nowrap")}>{has ? v.revCount + ' รีวิวจากลูกค้า' : 'ยังไม่มีรีวิว'}</div>
+      </div>
+    </div>
+  );
+  return d
+    ? <div style={css(card + "display:flex;align-items:center;gap:16px;padding:14px 18px")}>
+        {score}
+        <div style={css("flex:none;width:1px;align-self:stretch;background:var(--line)")}></div>
+        <div style={css("flex:1;min-width:0")}>{has ? <MpRevQuote list={quotes} desk/> : <span style={css("font-size:13.5px;color:var(--sub)")}>ให้คะแนนร้านเราเป็นคนแรกได้เลยครับ</span>}</div>
+        {openBtn}
+      </div>
+    : <div style={css(card + "padding:10px 12px")}>
+        <div style={css("display:flex;align-items:center;gap:10px")}>{score}<div style={css("flex:1")}></div>{openBtn}</div>
+        {has && <div style={css("margin-top:8px;background:var(--soft);border-radius:10px;padding:6px 10px;min-height:19px")}><MpRevQuote list={quotes}/></div>}
+      </div>;
+}
+function MpRevPanel({ v }){ // แผงรีวิวเต็ม (กดขยายจากแถบรีวิว) — แท็บงานจริง/ทั่วไป + การ์ดรีวิว + ช่องให้คะแนนร้าน
+  const form = !v.revDone ? (
+    <div style={css("background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow)")}>
+      <div style={css("font-size:13px;font-weight:600;color:var(--ink)")}>ให้คะแนนร้านเราหน่อยครับ</div>
+      <div style={css("margin-top:6px;display:flex;gap:4px")}>
+        {[1, 2, 3, 4, 5].map(n => <span key={n} onClick={v.setRevStars(n)} style={css("font-size:28px;line-height:1;cursor:pointer;color:" + (n <= v.revStars ? "#f5a623" : "var(--line)"))}>★</span>)}
+      </div>
+      <textarea value={v.revText} onChange={v.setRevText} placeholder="ชื่นชมหรือแนะนำให้ร้านปรับปรุง (ไม่บังคับ)" style={css("margin-top:8px;width:100%;box-sizing:border-box;min-height:54px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);padding:8px 10px;font-size:12.5px;outline:none;resize:vertical;font-family:inherit")}/>
+      <button onClick={v.sendHomeReview} style={css("margin-top:8px;width:100%;height:40px;border:none;border-radius:10px;background:var(--acc);color:#fff;font-size:13px;font-weight:700;cursor:pointer")}>ส่งรีวิว</button>
+    </div>
+  ) : (
+    <div style={css("background:var(--accSoft);border:1px solid var(--acc);border-radius:12px;padding:10px 14px;font-size:12.5px;color:var(--acc);font-weight:600")}>🙏 ขอบคุณสำหรับรีวิวครับ</div>
+  );
+  return (
+    <div className={v.reviews.length > 0 ? 'mp-revpanel' : ''} style={css("margin-top:10px;display:flex;flex-direction:column;gap:10px")}>
+      {v.reviews.length > 0 && (
+        <div className="mp-revlist" style={css("display:flex;flex-direction:column;gap:8px;min-width:0")}>
+          {/* แท็บแยกหมวด: งานจริง (สั่งออเดอร์แล้วรีวิว — โชว์ประเภทงาน) vs ทั่วไป (ฟอร์มหน้าแรก) */}
+          <div style={css("display:flex;gap:7px")}>
+            <span onClick={v.setRevTab('real')} style={css("flex:1;text-align:center;padding:9px 8px;border-radius:99px;font-size:12.5px;font-weight:700;cursor:pointer;" + (v.revTab === 'real' ? "border:1.5px solid var(--acc);background:var(--accSoft);color:var(--acc)" : "border:1px solid var(--line);background:var(--card);color:var(--sub)"))}>✓ ออเดอร์รีวิว ({v.revReal.length})</span>
+            <span onClick={v.setRevTab('gen')} style={css("flex:1;text-align:center;padding:9px 8px;border-radius:99px;font-size:12.5px;font-weight:700;cursor:pointer;" + (v.revTab === 'gen' ? "border:1.5px solid var(--acc);background:var(--accSoft);color:var(--acc)" : "border:1px solid var(--line);background:var(--card);color:var(--sub)"))}>รีวิว ({v.revGen.length})</span>
+          </div>
+          {v.revShown.length === 0 && (
+            <div style={css("background:var(--soft);border:1px dashed var(--line);border-radius:12px;padding:14px;text-align:center;font-size:13px;color:var(--sub)")}>ยังไม่มีรีวิวในหมวดนี้ครับ</div>
+          )}
+          {(v.revAll ? v.revShown : v.revShown.slice(0, v.desk ? 4 : 3)).map((r, i) => (
+            <div key={i} style={css("background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px")}>
+              <div style={css("display:flex;align-items:center;gap:8px")}>
+                <RvStars n={r.stars}/>
+                {r.real && <span style={css("font-size:10.5px;font-weight:700;color:var(--acc);background:var(--accSoft);border:1px solid var(--acc);padding:2px 8px;border-radius:99px;flex:none")}>✓ ออเดอร์จริง</span>}
+                <div style={css("flex:1")}></div>
+                <div style={css("font-size:11.5px;color:var(--sub)")}>{r.date}</div>
+              </div>
+              {r.comment && <div style={css("margin-top:5px;font-size:12.5px;line-height:1.55")}>{r.comment}</div>}
+              <div style={css("margin-top:5px;font-size:12px;color:var(--sub)")}>คุณ{r.name}{r.real && r.ptype ? <span> · สั่ง<span style={css("color:var(--acc);font-weight:700")}>งาน{r.ptype}</span></span> : null}</div>
+            </div>
+          ))}
+          {v.revShown.length > (v.desk ? 4 : 3) && (
+            <button onClick={v.toggleRevAll} style={css("width:100%;height:40px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--acc);font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit")}>{v.revAll ? 'แสดงน้อยลง ▴' : 'ดูรีวิวทั้งหมด (' + v.revShown.length + ') ▾'}</button>
+          )}
+        </div>
+      )}
+      <div style={css("display:flex;flex-direction:column;gap:10px;min-width:0")}>
+        {form}
+        <button onClick={v.toggleRevOpen} style={css("height:38px;border:none;border-radius:10px;background:transparent;color:var(--sub);font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit")}>ย่อรีวิว ▴</button>
+      </div>
     </div>
   );
 }
@@ -857,7 +1007,7 @@ class App extends React.Component {
       recvSel: false, vehSel: false, // หน้าจุดส่งแบบทีละขั้น: เลือกการรับงานก่อน → เลือกพาหนะ → ค่อยบอกจุดส่ง
       rcOn: false, rcName: (rc0 && rc0.name) || '', rcAddr: (rc0 && rc0.addr) || '', rcTax: (rc0 && rc0.tax) || '', rcPhone: (rc0 && rc0.phone) || '', rcView: null, logoutArm: false, // ใบเสร็จรับเงิน + ยืนยันออกจากระบบ
       vehicle: 'bike', // พาหนะส่งที่ลูกค้าเลือกเอง: 'bike' มอเตอร์ไซค์ · 'car' รถยนต์ (ใช้ทั้ง Standard และ Pro)
-      reviews: [], reviewsReady: false, revAll: false, revTab: '', revStars: 5, revText: '', trackStars: 5, trackText: '', // revTab: '' = อัตโนมัติ (มีรีวิวงานจริง = เปิดแท็บงานจริงก่อน)
+      reviews: [], reviewsReady: false, revAll: false, revOpen: false, revTab: '', revStars: 5, revText: '', trackStars: 5, trackText: '', // revTab: '' = อัตโนมัติ (มีรีวิวงานจริง = เปิดแท็บงานจริงก่อน)
       revAsk: null, revAskStars: 5, revAskText: '', // ป๊อปอัพชวนรีวิวงานที่ส่งสำเร็จแล้วแต่ยังไม่ได้รีวิวเอง (2026-09-14)
       alertPrompt: false, alertAck: false,
       proType: 'poster', proSize: 'A4', proBind: 'ไสกาว', proQty: 100, proPickup: false, stdPickup: false, // stdPickup = งาน Standard รับหน้าร้าน MORE PRINT
@@ -2379,13 +2529,12 @@ class App extends React.Component {
       grandTotal: Math.max(0, beforeDiscount - discount) };
   }
 
-  // ── ตารางรับงาน Pro (นโยบาย 2026-08-27): จ. 08:30 – ส. 17:00 เปิดสั่งตลอด (หลัง 17:00 จ.-ศ. เริ่มผลิตวันถัดไป 08:30)
-  //    ปิดรับ: เสาร์ 17:00 → จันทร์ 08:30 (รวมอาทิตย์ทั้งวัน) — คืนข้อความเวลาที่จะเปิด หรือ null = เปิดรับอยู่
-  // ช่วงวันหยุดผลิตงาน Pro: เสาร์ 17:00 → จันทร์ 08:30 (รวมอาทิตย์ทั้งวัน) — รับออเดอร์ได้ตามปกติ แต่เริ่มผลิตวันจันทร์ 08:30 (นโยบาย 2026-08-30)
+  // ── เวลาผลิตงาน Pro: จ.–ส. 08:30–21:00 (PRO_OPEN_MIN/PRO_CLOSE_MIN ต้นไฟล์) · สั่งได้ 24 ชม. — นอกเวลาเริ่มผลิต 08:30 วันทำงานถัดไป
+  // ช่วงวันหยุดผลิตงาน Pro: เสาร์ 21:00 → จันทร์ 08:30 (รวมอาทิตย์ทั้งวัน) — รับออเดอร์ได้ตามปกติ แต่เริ่มผลิตวันจันทร์ 08:30 (นโยบาย 2026-08-30)
   proWeekendHold(){
     const n = this.state.now || new Date(), d = n.getDay(), h = n.getHours(), m = n.getMinutes();
-    const before830 = h < 8 || (h === 8 && m < 30);
-    return d === 0 || (d === 6 && h >= 17) || (d === 1 && before830);
+    const hm = h * 60 + m;
+    return d === 0 || (d === 6 && hm >= PRO_CLOSE_MIN) || (d === 1 && hm < PRO_OPEN_MIN);
   }
 
   // เวลาผลิต+ส่งโดยประมาณของงานปัจจุบัน (นาที ยังไม่รวมคิว)
@@ -3709,9 +3858,9 @@ class App extends React.Component {
       mixFmodes: MIX_FMODES,
       // ระดับงาน: Standard = งานพิมพ์ทั่วไป (ของเดิม) · Pro = งานขั้นสูง A3/A2/A1 (ราคารอเจ้าของกำหนด)
       isPro: s.tier === 'pro',
-      // งาน Pro สั่งได้ 24 ชม. — ออเดอร์หลัง 17:00 (ถึงก่อน 08:30) เริ่มผลิตวันถัดไป 08:30 (นโยบาย 2026-08-24)
-      proAfterCut: (() => { const h = s.now.getHours(), m = s.now.getMinutes(); return h >= 17 || h < 8 || (h === 8 && m < 30); })(),
-      proWeekendHold: this.proWeekendHold(), // ช่วงวันหยุดผลิต (เสาร์ 17:00 – จันทร์ 08:30) — สั่งได้ แต่เริ่มผลิตวันจันทร์
+      // งาน Pro สั่งได้ 24 ชม. — ออเดอร์หลัง 21:00 (ถึงก่อน 08:30) เริ่มผลิตวันถัดไป 08:30 (เดิมปิด 17:00 — ขยายเป็น 21:00 เมื่อ 2026-12-17)
+      proAfterCut: (() => { const hm = s.now.getHours() * 60 + s.now.getMinutes(); return hm >= PRO_CLOSE_MIN || hm < PRO_OPEN_MIN; })(),
+      proWeekendHold: this.proWeekendHold(), // ช่วงวันหยุดผลิต (เสาร์ 21:00 – จันทร์ 08:30) — สั่งได้ แต่เริ่มผลิตวันจันทร์
       proMonDate: (() => { // วันที่วันจันทร์ที่จะเริ่มผลิต (วว/ดด/ปป พ.ศ.) — โชว์ในคำเตือนช่วงวันหยุด
         if (!this.proWeekendHold()) return '';
         const n = new Date(s.now.getTime()), d = n.getDay();
@@ -3723,7 +3872,6 @@ class App extends React.Component {
       proClosed: s.shopOpen !== false && s.shopProOpen === false, // ปิดเฉพาะงาน PRO (ป้ายส้ม)
       stdOff: !OA_MODE && s.shopOpen === false, proOff: s.shopProOpen === false, // ป้าย ⛔ บนตัวเลือกระดับงาน
       rainMode: s.shopRain === true, // โหมดฝนตก — ทุกงานแบบจัดส่งบังคับรถยนต์
-      proAfter17: s.now.getHours() >= 17, // แยกข้อความ: หลัง 17:00 = ผลิตพรุ่งนี้ · ก่อน 08:30 = ผลิตเช้านี้
       pickStandard: () => (s.shopOpen === false && !OA_MODE) ? this.showToast(STD_CLOSED_MSG) : this.setState({ tier: 'standard', paper: SIZE_BY_TYPE[s.ptype][0], recvSel: false }, () => this.remeasureOrigin()), // สลับประเภทงาน = ต้นทางค่าส่งเปลี่ยน — วัดระยะใหม่ถ้าปักหมุดค้างไว้ · การรับงานให้เลือกใหม่ (ขั้น 1 หน้าจุดส่ง)
       pickPro: () => OA_MODE ? this.showToast('ออเดอร์ LINE OA บันทึกได้เฉพาะงาน Standard ครับ') : s.shopProOpen === false ? this.showToast(PRO_CLOSED_MSG) : this.setState({ tier: 'pro', sides: (s.proType === 'poster' || s.proType === 'portfolio' || s.proType === 'namecard' || s.proType === 'foldbook') ? s.sides : 1, copies: s.proType === 'sticker' ? 1 : s.copies, recvSel: false }, () => this.remeasureOrigin()), // ประเภทที่พิมพ์หน้าเดียว ห้ามติดค่าหน้า-หลังค้างจาก Standard · สติ๊กเกอร์ล็อก 1 ชุดเสมอ (จำนวนชิ้นรายไฟล์คือตัวกำหนด)
       proTypeOpts: PRO_TYPES.map(t => ({
@@ -4245,17 +4393,9 @@ class App extends React.Component {
         const etaBaseMin = this.etaMinutes(); // งานด่วน: etaMinutes ลดเวลาผลิตให้แล้ว (45 นาที/150 หน้า)
         // งานด่วน (Express — Standard): ธงตามที่คิดเงินจริง (c.expressFee) — ร้านลัดคิวให้ ไม่บวกเวลาคิว
         const isExp = (c.expressFee || 0) > 0;
-        // งาน Pro ที่สั่งช่วงหลัง 17:00 (ถึงก่อน 08:30) — เวลาคาดว่าได้รับเริ่มนับจาก 08:30 ของวันทำงานถัดไป
-        let etaStart = Date.now();
-        if (s.tier === 'pro') {
-          const n0 = new Date(); const h0 = n0.getHours(), m0 = n0.getMinutes(), d0 = n0.getDay();
-          if (d0 === 0 || h0 >= 17 || h0 < 8 || (h0 === 8 && m0 < 30)) { // นอกเวลาผลิต หรือวันอาทิตย์ (หยุดผลิตทั้งวัน)
-            const st0 = new Date(n0); if (h0 >= 17) st0.setDate(st0.getDate() + 1);
-            if (st0.getDay() === 0) st0.setDate(st0.getDate() + 1); // วันอาทิตย์ร้านหยุดผลิต — เลื่อนไปเริ่มวันจันทร์
-            st0.setHours(8, 30, 0, 0); etaStart = st0.getTime();
-          }
-        }
-        const eta = etaStart + etaBaseMin * 60000; // งานด่วน: etaBaseMin สั้นลงอยู่แล้ว (45 นาที/บล็อก) และไม่โดนบวกคิวด้านล่าง
+        // งาน Pro นับเฉพาะเวลาผลิตของร้าน (จ.–ส. 08:30–21:00): สั่งนอกเวลา = เริ่ม 08:30 วันทำงานถัดไป · ผลิตไม่ทันก่อนปิด = หยุดนับ แล้วนับต่อ 08:30 (เจ้าของสั่ง 2026-12-17)
+        const etaStart = s.tier === 'pro' ? proOpenFrom(Date.now()) : Date.now();
+        const eta = s.tier === 'pro' ? proWorkEnd(etaStart, etaBaseMin) : etaStart + etaBaseMin * 60000; // งานด่วน: etaBaseMin สั้นลงอยู่แล้ว (45 นาที/บล็อก) และไม่โดนบวกคิวด้านล่าง
         // ยืนยันแล้วล้างรายการงานทิ้ง — เข้ามาสั่งรอบหน้าต้องเป็นหน้าว่างพร้อมดรอปไฟล์ใหม่ ไม่มีไฟล์เก่าค้าง
         const pickup = s.tier === 'pro' ? s.proPickup : s.stdPickup;
         const ts = Date.now(); // เวลาชำระ — ใช้นับถอยหลังช่วงที่ลูกค้ายกเลิกเองได้
@@ -4285,7 +4425,8 @@ class App extends React.Component {
         if (rcReq && !this.db) setTimeout(() => { const od = this.state.order; if (od && od.id === id) this.issueReceipt(od); }, 1500);
         // บวกเวลาตามคิวที่ค้างจริง (ออเดอร์ที่ยังไม่ออกส่ง) — รอ insert ลงฐานก่อนแล้วค่อยนับ
         // งานด่วนไม่บวกคิว — ร้านลัดคิวหยิบขึ้นทำก่อน เวลาคาดการณ์ใช้เวลาผลิตเร่งอย่างเดียว
-        if (this.db && !isExp) setTimeout(async () => {
+        // งาน Pro ไม่บวกคิว (2026-12-17): ร้านพาร์ทเนอร์ผลิตแยกจากคิว Standard — ตรงกับเวลาเตือนในหลังบ้าน (เดิมโดนบวกใบละ 15 นาทีจาก get_queue_count)
+        if (this.db && !isExp && s.tier !== 'pro') setTimeout(async () => {
           try {
             let eta2 = null;
             if (s.tier !== 'pro') {
@@ -4545,6 +4686,9 @@ class App extends React.Component {
       alertStay: () => this.setState({ alertPrompt: false }),
       // ── รีวิวจากลูกค้า: แยก 2 หมวด — "รีวิวจากงานจริง" (มี order_id = สั่งจริง โชว์ประเภทงาน) กับ "รีวิวทั่วไป" (ฟอร์มหน้าแรก ไม่ได้สั่ง) ──
       revAll: s.revAll,
+      // รีวิวบนสุดหน้าแรก (2026-12-17): revOpen = แผงรีวิวเต็มเปิดอยู่ (ปกติย่อเป็นแถบเล็ก)
+      revOpen: s.revOpen,
+      toggleRevOpen: () => this.setState({ revOpen: !s.revOpen, revAll: false }),
       toggleRevAll: () => this.setState({ revAll: !s.revAll }),
       ...(() => {
         // รีวิวที่มีข้อความขึ้นก่อน (ใหม่สุดก่อน) ตามด้วยรีวิวดาวล้วน — 3 ใบแรกบนหน้าแรกเป็นคำรีวิวจริงของลูกค้า · ไม่ตัดจำนวนแล้ว กด "ดูทั้งหมด" เห็นครบ
@@ -4552,7 +4696,7 @@ class App extends React.Component {
           stars: Math.max(1, Math.min(5, r.stars || 5)),
           comment: r.comment || '',
           name: r.name || 'ลูกค้า',
-          ptype: r.ptype || '',
+          ptype: (r.ptype || '').replace(/เพลท/g, 'บอร์ด').replace(/ปริ้น/g, 'พิมพ์'), // ป้ายงานจากออเดอร์เก่ายังเป็นคำเดิม — แสดงคำปัจจุบัน (ไม่แตะข้อความรีวิวของลูกค้า)
           real: !!r.order_id, // รีวิวที่ผูกกับออเดอร์จริงเท่านั้น
           date: r.created_at ? new Date(r.created_at).toLocaleDateString('th-TH', { day: 'numeric', month: 'short' }) : ''
         }));
@@ -4931,6 +5075,38 @@ class App extends React.Component {
         {v.isHome && (
           <React.Fragment>
             {/* ── หน้าแรกโหมดคอม: แถบฮีโร่เต็มจอ (ข้อความหลัก + ปุ่ม + ตัวเลขความน่าเชื่อถือ | กล่องอัปโหลด) + ขั้นตอน 4 ขั้นแนวนอน ── */}
+            {/* ── หน้าแรกโหมดคอม: บนสุด (เจ้าของสั่ง 2026-12-17) — แถบประกาศบาง ๆ เต็มจอ → แถวรีวิว | แต้มสะสม → คูปองวันนี้ → ฮีโร่
+                 เดิมแบนเนอร์เป็นกล่องใหญ่ และแต้ม/รีวิวอยู่ใต้ขั้นตอนสั่งพิมพ์/ท้ายหน้า · แบนเนอร์รูปภาพ (3:1) ย่อเป็นแถวละไม่เกิน 3 รูป ── */}
+            {v.desk && v.banners.filter(b => !b.image_path).map((b, i) => { const t = BANNER_RIBBON[b.color] || BANNER_RIBBON.green; return (
+              <div key={'rb' + (b.id || i)} style={{ background: t[0], color: t[1], borderBottom: '1px solid rgba(0,0,0,.07)' }}>
+                <div style={css("max-width:1200px;margin:0 auto;padding:10px 28px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:6px 10px;flex-wrap:wrap;text-align:center;line-height:1.45")}>
+                  <span style={css("font-size:21px;line-height:1")}>{b.emoji || '🎉'}</span>
+                  <span style={css("font-size:15.5px;font-weight:800")}>{b.title}</span>
+                  {b.subtitle && <span style={css("font-size:13.5px;font-weight:600;opacity:.85")}>{b.subtitle}</span>}
+                </div>
+              </div>
+            ); })}
+            {v.desk && (() => {
+              const imgs = v.banners.filter(b => b.image_path), row = v.revReady || v.perkOn;
+              if (!imgs.length && !row) return null;
+              return (
+                <div style={css("max-width:1200px;margin:0 auto;padding:18px 28px 20px;box-sizing:border-box")}>
+                  {imgs.length > 0 && (
+                    <div style={css("display:grid;gap:12px;margin:0 auto " + (row ? "14px" : "0") + ";grid-template-columns:repeat(" + Math.min(imgs.length, 3) + ",minmax(0,1fr))" + (imgs.length === 1 ? ";max-width:760px" : ""))}>
+                      {imgs.map((b, i) => <img key={b.id || i} src={FILE_BASE + b.image_path} alt={b.title || 'โปรโมชั่น'} style={css("width:100%;aspect-ratio:3/1;object-fit:cover;display:block;border-radius:14px;background:var(--soft);box-shadow:var(--shadow)")}/>)}
+                    </div>
+                  )}
+                  {row && (
+                    <div style={css("display:grid;gap:16px;align-items:stretch;grid-template-columns:" + (v.revReady && v.perkOn ? "minmax(0,1fr) 450px" : "minmax(0,1fr)"))}>
+                      {v.revReady && <MpRevBar v={v}/>}
+                      <MpPerks v={v} part="points"/>
+                    </div>
+                  )}
+                  {v.revReady && v.revOpen && <MpRevPanel v={v}/>}
+                  <MpPerks v={v} part="coupons"/>
+                </div>
+              );
+            })()}
             {v.desk && (
               <div style={css("background:linear-gradient(135deg,var(--head) 0%,#0B3FA8 55%,#0B1E4A 100%);color:#fff")}>
                 <div style={css("max-width:1200px;margin:0 auto;padding:54px 36px 58px;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:48px;align-items:center")}>
@@ -5012,7 +5188,7 @@ class App extends React.Component {
                   <div style={css("font-size:12.5px;color:var(--sub)")}>ชมเว็บได้เลยครับ · ล็อกอินตอนกดสั่งพิมพ์</div>
                   <button onClick={v.goLogin} style={css("border:none;background:none;font-size:12.5px;font-weight:700;text-decoration:underline;cursor:pointer;color:var(--acc)")}>เข้าสู่ระบบ / สมัคร</button>
                 </div>)}
-            {v.banners.length > 0 && (
+            {!v.desk && v.banners.length > 0 && (
               <div className="mp-h-banners" style={css("margin-top:14px;display:flex;gap:10px;overflow-x:auto;padding:0 20px 4px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch")}>
                 {v.banners.map((b, i) => (
                   <div key={i} style={{ flex: 'none', width: v.banners.length > 1 ? '86%' : '100%', scrollSnapAlign: 'center', borderRadius: '16px', overflow: 'hidden', boxShadow: 'var(--shadow)' }}>
@@ -5029,8 +5205,10 @@ class App extends React.Component {
                 ))}
               </div>
             )}
-            {/* ── แต้มสะสม + คูปองวันนี้ (เจ้าของสั่ง 2026-11-24) — ใต้แบนเนอร์ ก่อนคลิป ── */}
-            <MpPerks v={v}/>
+            {/* ── รีวิวบนสุด (มือถือ — เจ้าของสั่ง 2026-12-17): ใต้แบนเนอร์ประกาศ ย่อเป็นแถบเล็ก กดขยายดูทั้งหมด ── */}
+            {!v.desk && v.revReady && <div style={css("margin:14px 20px 0")}><MpRevBar v={v}/>{v.revOpen && <MpRevPanel v={v}/>}</div>}
+            {/* ── แต้มสะสม + คูปองวันนี้ (เจ้าของสั่ง 2026-11-24) — ใต้รีวิว ก่อนคลิป · โหมดคอมย้ายไปบนสุดแล้ว ── */}
+            {!v.desk && <MpPerks v={v}/>}
             {/* ── คลิปจากร้าน (สไตล์ TikTok มินิ): อยู่ใต้แบนเนอร์ ก่อนหัวข้อใหญ่ (เจ้าของสั่งย้าย 2026-09-22) — การ์ดเล่นเองแบบไม่มีเสียงทุกใบเหมือนวิดีโอพื้นหลัง แตะแล้วเปิดเต็มจอเริ่มเล่นใหม่ตั้งแต่ต้น ── */}
             {v.clips.length > 0 && (
               <React.Fragment>
@@ -5128,61 +5306,6 @@ class App extends React.Component {
                   </div>
                 ))}
               </div>
-            </div>}
-            {/* ── รีวิวจากลูกค้า: ให้ดาว+คอมเมนต์ได้ตรงนี้เลย (ซ่อนจนกว่าตาราง reviews พร้อม) ── */}
-            {v.revReady && <div className="mp-h-reviews" style={css("padding:18px 20px 0")}>
-              <div style={css("font-size:13px;font-weight:700;margin-bottom:9px;display:flex;align-items:center;gap:6px")}><span style={css("display:flex;color:#f5a623")}>{fi('star', 15)}</span>รีวิวจากลูกค้า</div>
-              {v.revCount > 0 && (
-                <div className="mp-rv-l" style={css("background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px;display:flex;align-items:center;gap:16px;box-shadow:var(--shadow)")}>
-                  <div style={css("text-align:center;flex:none")}>
-                    <div style={css("font-size:36px;font-weight:800;line-height:1")}>{v.revAvg}</div>
-                    <div style={css("font-size:11.5px;color:var(--sub);margin-top:3px")}>จาก 5</div>
-                  </div>
-                  <div style={css("flex:1;min-width:0")}>
-                    <div style={css("color:#f5a623;font-size:17px;letter-spacing:2px;line-height:1")}>{'★'.repeat(Math.round(+v.revAvg))}<span style={css("color:var(--line)")}>{'★'.repeat(5 - Math.round(+v.revAvg))}</span></div>
-                    <div style={css("font-size:12px;color:var(--sub);margin-top:5px")}>คะแนนเฉลี่ยจากลูกค้า · ทั้งหมด {v.revCount} รีวิว</div>
-                  </div>
-                </div>
-              )}
-              {!v.revDone ? (
-                <div className="mp-rv-l" style={css("background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px")}>
-                  <div style={css("font-size:13px;font-weight:600;color:var(--ink)")}>ให้คะแนนร้านเราหน่อยครับ</div>
-                  <div style={css("margin-top:6px;display:flex;gap:4px")}>
-                    {[1, 2, 3, 4, 5].map(n => <span key={n} onClick={v.setRevStars(n)} style={css("font-size:28px;line-height:1;cursor:pointer;color:" + (n <= v.revStars ? "#f5a623" : "var(--line)"))}>★</span>)}
-                  </div>
-                  <textarea value={v.revText} onChange={v.setRevText} placeholder="ชื่นชมหรือแนะนำให้ร้านปรับปรุง (ไม่บังคับ)" style={css("margin-top:8px;width:100%;box-sizing:border-box;min-height:54px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);padding:8px 10px;font-size:12.5px;outline:none;resize:vertical;font-family:inherit")}/>
-                  <button onClick={v.sendHomeReview} style={css("margin-top:8px;width:100%;height:40px;border:none;border-radius:10px;background:var(--acc);color:#fff;font-size:13px;font-weight:700;cursor:pointer")}>ส่งรีวิว</button>
-                </div>
-              ) : (
-                <div className="mp-rv-l" style={css("background:var(--accSoft);border:1px solid var(--acc);border-radius:12px;padding:10px 14px;margin-bottom:10px;font-size:12.5px;color:var(--acc);font-weight:600")}>🙏 ขอบคุณสำหรับรีวิวครับ</div>
-              )}
-              {v.reviews.length > 0 && (
-                <div className="mp-revlist" style={css("display:flex;flex-direction:column;gap:8px")}>
-                  {/* แท็บแยกหมวด: งานจริง (สั่งออเดอร์แล้วรีวิว — โชว์ประเภทงาน) vs ทั่วไป (ฟอร์มหน้าแรก) */}
-                  <div style={css("display:flex;gap:7px")}>
-                    <span onClick={v.setRevTab('real')} style={css("flex:1;text-align:center;padding:9px 8px;border-radius:99px;font-size:12.5px;font-weight:700;cursor:pointer;" + (v.revTab === 'real' ? "border:1.5px solid var(--acc);background:var(--accSoft);color:var(--acc)" : "border:1px solid var(--line);background:var(--card);color:var(--sub)"))}>✓ ออเดอร์รีวิว ({v.revReal.length})</span>
-                    <span onClick={v.setRevTab('gen')} style={css("flex:1;text-align:center;padding:9px 8px;border-radius:99px;font-size:12.5px;font-weight:700;cursor:pointer;" + (v.revTab === 'gen' ? "border:1.5px solid var(--acc);background:var(--accSoft);color:var(--acc)" : "border:1px solid var(--line);background:var(--card);color:var(--sub)"))}>รีวิว ({v.revGen.length})</span>
-                  </div>
-                  {v.revShown.length === 0 && (
-                    <div style={css("background:var(--soft);border:1px dashed var(--line);border-radius:12px;padding:14px;text-align:center;font-size:13px;color:var(--sub)")}>ยังไม่มีรีวิวในหมวดนี้ครับ</div>
-                  )}
-                  {(v.revAll ? v.revShown : v.revShown.slice(0, 3)).map((r, i) => (
-                    <div key={i} style={css("background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px")}>
-                      <div style={css("display:flex;align-items:center;gap:8px")}>
-                        <div style={css("color:#f5a623;font-size:13px;letter-spacing:1px")}>{'★'.repeat(r.stars)}<span style={css("color:var(--line)")}>{'★'.repeat(5 - r.stars)}</span></div>
-                        {r.real && <span style={css("font-size:10.5px;font-weight:700;color:var(--acc);background:var(--accSoft);border:1px solid var(--acc);padding:2px 8px;border-radius:99px;flex:none")}>✓ ออเดอร์จริง</span>}
-                        <div style={css("flex:1")}></div>
-                        <div style={css("font-size:11.5px;color:var(--sub)")}>{r.date}</div>
-                      </div>
-                      {r.comment && <div style={css("margin-top:5px;font-size:12.5px;line-height:1.55")}>{r.comment}</div>}
-                      <div style={css("margin-top:5px;font-size:12px;color:var(--sub)")}>คุณ{r.name}{r.real && r.ptype ? <span> · สั่ง<span style={css("color:var(--acc);font-weight:700")}>งาน{r.ptype}</span></span> : null}</div>
-                    </div>
-                  ))}
-                  {v.revShown.length > 3 && (
-                    <button onClick={v.toggleRevAll} style={css("width:100%;height:40px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--acc);font-size:12.5px;font-weight:700;cursor:pointer")}>{v.revAll ? 'ย่อรีวิว ▲' : 'ดูรีวิวทั้งหมด (' + v.revShown.length + ') ▾'}</button>
-                  )}
-                </div>
-              )}
             </div>}
             {!v.desk && <div onClick={() => window.open((window.MP_CONFIG || {}).LINE_OA_URL || 'https://line.me/R/ti/p/@346kifvy', '_blank')} style={css("margin:18px 20px 20px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;display:flex;align-items:center;gap:12px;cursor:pointer")}>
               <div style={css("width:38px;height:38px;border-radius:10px;background:#06c755;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px")}>LINE</div>
@@ -5294,7 +5417,7 @@ class App extends React.Component {
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontSize: '13.5px', fontWeight: 700, color: v.isPro ? 'var(--acc)' : 'var(--ink)' }}>Pro — งานพิมพ์พิเศษ</div>
                   {v.proOff && <div style={{ fontSize: '12px', color: '#c92a2a', fontWeight: 800, marginTop: '2px' }}>⛔ ปิดรับงาน PRO ชั่วคราว — เปิดรับอีกครั้งเร็ว ๆ นี้</div>}
-                  <div style={{ fontSize: '12px', color: 'var(--sub)', marginTop: '1px', lineHeight: 1.55 }}>งานใหญ่ถึง A0 · สั่งได้ 24 ชม.<span style={{ display: 'block' }}>(ผลิตถึง 17.00 น. - หยุดวันอาทิตย์)</span></div>
+                  <div style={{ fontSize: '12px', color: 'var(--sub)', marginTop: '1px', lineHeight: 1.55 }}>งานใหญ่ถึง A0 · สั่งได้ 24 ชม.<span style={{ display: 'block' }}>(ผลิตถึง 21.00 น. - หยุดวันอาทิตย์)</span></div>
                 </div>
                 <div style={{ width: '20px', height: '20px', borderRadius: '50%', flex: 'none', boxSizing: 'border-box',
                   border: v.isPro ? '6px solid var(--acc)' : '2px solid var(--line)', background: '#fff' }}></div>
@@ -6662,7 +6785,7 @@ class App extends React.Component {
                 <div style={css("color:#fff;font-weight:800;font-size:15px;margin-bottom:8px")}>เวลาให้บริการ</div>
                 <div style={css("white-space:nowrap")}>Standard: สั่งได้ 24 ชม. ทุกวัน</div>
                 <div style={css("white-space:nowrap")}>กลางคืน 22:00–06:00 +฿{v.nightFee}</div>
-                <div style={css("white-space:nowrap")}>Pro: ผลิต 08:30–17:00 น.</div>
+                <div style={css("white-space:nowrap")}>Pro: ผลิต 08:30–21:00 น.</div>
                 <div style={css("white-space:nowrap")}>(หยุดวันอาทิตย์)</div>
               </div>
             </div>

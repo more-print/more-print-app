@@ -1834,9 +1834,9 @@ const dueIndex = (all) => all.filter(x => x.ptype !== 'pro').map(x => {
 });
 // ── กำหนดเวลางาน Pro (เจ้าของสั่ง 2026-11-13: งาน Pro ขึ้นเวลาเตือนเหมือน Standard) — สูตรเดียวกับ etaMinutes()+confirmPay ใน index.html ──
 //   ผลิต = นาทีต่อหน่วยตามประเภท/ขนาด × จำนวนหน่วย (+เคลือบ 15) · หลายไฟล์ = รวมทุกไฟล์ · ไม่ต่อคิว
-//   เริ่มนับ: สั่งในเวลาผลิต 08:30–17:00 (จ.–ส.) = ทันที · นอกเวลา/วันอาทิตย์ = 08:30 ของวันทำงานถัดไป
+//   เริ่มนับ (proOpenFrom/proWorkEnd ด้านล่าง): สั่งในเวลาผลิต 08:30–21:00 (จ.–ส.) = ทันที · ผลิตไม่ทันก่อนปิด = นับต่อ 08:30 วันถัดไป · นอกเวลา/วันอาทิตย์ = 08:30 ของวันทำงานถัดไป
 //   ปลายช่วงที่บอกลูกค้า: มอเตอร์ไซค์ +25 · รถยนต์ +45 · มารับเอง +15 (ชุดเดียวกับ Standard)
-const ETA_PRO_MIN = { plate: { A4: 60, A3: 60, A2: 90, A1: 120, A0: 180 }, poster: { A4: 45, A3: 45, A2: 60, A1: 45, A0: 45 }, postcard: 90, foldbook: 90, portfolio: 60, sticker: 90, vinyl: 90, namecard: 90, standee: 90, blueprint: 90, lamExtra: 15 }; // ต้องตรงกับ CONFIG.etaProMin ใน index.html
+const ETA_PRO_MIN = { plate: { A4: 60, A3: 60, A2: 90, A1: 120, A0: 180 }, poster: { A4: 45, A3: 45, A2: 60, A1: 90, A0: 120 }, postcard: 90, foldbook: 90, portfolio: 60, sticker: 90, vinyl: 90, namecard: 90, standee: 90, blueprint: 90, lamExtra: 15 }; // ต้องตรงกับ CONFIG.etaProMin ใน index.html
 function proKindOfLabel(label){
   const b = String(label || '').split(' · ')[0].trim();
   let m;
@@ -1876,16 +1876,35 @@ function proEtaMinutes(o){
   const sheets = fs.reduce((a, f) => a + (Number(f.sh) || 0), 0);
   return proUnitMinutes(o.paper, '', pages, Math.max(1, o.copies || 1), sheets);
 }
+// ── เวลาผลิตงาน Pro (ร้านพาร์ทเนอร์): จ.–ส. 08:30–21:00 · อาทิตย์หยุด — แก้เวลาที่ 2 ค่านี้จุดเดียว (เจ้าของขยายปิดจาก 17:00 → 21:00 เมื่อ 2026-12-17)
+//    ⚠️ ก๊อปมาจาก index.html (หน้าลูกค้าใช้คำนวณเวลาที่ลูกค้าเห็น) — แก้ต้องแก้คู่ ไม่งั้นเวลาเตือนทีมกับเวลาที่บอกลูกค้าไม่ตรงกัน
+const PRO_OPEN_MIN = 8 * 60 + 30, PRO_CLOSE_MIN = 21 * 60; // นาทีนับจากเที่ยงคืน
+function proOpenFrom(ms){ // เวลาที่เริ่มผลิตได้จริง: อยู่ในเวลาผลิต = ทันที · ก่อนเปิด = 08:30 วันนั้น · หลังปิด/วันอาทิตย์ = 08:30 วันทำงานถัดไป
+  const d = new Date(ms);
+  for (let i = 0; i < 8; i++) {
+    const m = d.getHours() * 60 + d.getMinutes();
+    if (d.getDay() !== 0 && m >= PRO_OPEN_MIN && m < PRO_CLOSE_MIN) return d.getTime();
+    if (d.getDay() !== 0 && m < PRO_OPEN_MIN) break;
+    d.setDate(d.getDate() + 1); d.setHours(0, 0, 0, 0);
+  }
+  d.setHours(Math.floor(PRO_OPEN_MIN / 60), PRO_OPEN_MIN % 60, 0, 0);
+  return d.getTime();
+}
+function proWorkEnd(ms, mins){ // บวกนาทีผลิตเฉพาะในเวลาผลิต — ถึงเวลาปิดยังไม่เสร็จ หยุดนับแล้วนับต่อ 08:30 วันทำงานถัดไป (เจ้าของสั่ง 2026-12-17)
+  let t = proOpenFrom(ms), left = Math.max(0, mins || 0);
+  for (let i = 0; i < 500 && left > 0; i++) {
+    const close = new Date(t); close.setHours(Math.floor(PRO_CLOSE_MIN / 60), PRO_CLOSE_MIN % 60, 0, 0);
+    const room = (close.getTime() - t) / 60000;
+    if (left <= room) return t + left * 60000;
+    left -= room; t = proOpenFrom(close.getTime());
+  }
+  return t;
+}
+
 function proStartAt(created){
   const n0 = new Date(created); n0.setSeconds(0, 0);
-  const h0 = n0.getHours(), m0 = n0.getMinutes(), d0 = n0.getDay();
-  if (d0 === 0 || h0 >= 17 || h0 < 8 || (h0 === 8 && m0 < 30)) {
-    const st0 = new Date(n0); if (h0 >= 17) st0.setDate(st0.getDate() + 1);
-    if (st0.getDay() === 0) st0.setDate(st0.getDate() + 1); // อาทิตย์หยุดผลิต
-    st0.setHours(8, 30, 0, 0);
-    return { t: st0.getTime(), deferred: true };
-  }
-  return { t: n0.getTime(), deferred: false };
+  const t = proOpenFrom(n0.getTime());
+  return { t, deferred: t !== n0.getTime() };
 }
 function dueInfo(o, idx){
   if (o.status === 0 || o.source === 'line') return null; // ออเดอร์ LINE OA บันทึกหลังส่งเสร็จ — ไม่มีกำหนดเวลา
@@ -1893,7 +1912,7 @@ function dueInfo(o, idx){
     const st = proStartAt(o.created_at), own = proEtaMinutes(o);
     const pk = isPickup(o), car = String(o.addr || '').indexOf('🚗') === 0;
     const travel = pk ? DUE_TRAVEL.pickup : car ? DUE_TRAVEL.car : DUE_TRAVEL.bike;
-    return { due: st.t + (own + travel) * 60000, own, queue: 0, travel, pk, car, pages: duePages(o), pro: true, deferred: st.deferred, start: st.t };
+    return { due: proWorkEnd(st.t, own) + travel * 60000, own, queue: 0, travel, pk, car, pages: duePages(o), pro: true, deferred: st.deferred, start: st.t }; // ผลิตเกินเวลาปิด = นับต่อวันทำงานถัดไป
   }
   // เริ่มนับตอนออเดอร์ถึงร้าน (created_at) — ไม่ใช่ตอนลูกค้ากดยืนยัน: ถ้าเน็ตลูกค้าสะดุดจนส่งช้า ทีมไม่ควรเสียเวลาส่วนนั้น
   const start = new Date(o.created_at); start.setSeconds(0, 0);
