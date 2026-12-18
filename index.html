@@ -90,6 +90,10 @@
   .mp-desk .mp-flowscr{display:grid !important;grid-template-columns:minmax(0,1fr) 380px;gap:28px !important;align-items:start;padding:22px 0 30px !important}
   .mp-desk .mp-flowmain{display:flex;flex-direction:column;gap:14px;min-width:0}
   .mp-desk .mp-side{display:flex;flex-direction:column;gap:14px;position:sticky;top:96px;min-width:0}
+  /* หน้าสั่งพิมพ์ (คอม): คอลัมน์ขวากว้างขึ้นให้แผงตัวอย่างงานจริง (2026-12-18) · จอเตี้ยเลื่อนในคอลัมน์ได้ + ปุ่มไปต่อเกาะขอบล่างเสมอ */
+  .mp-desk .mp-flowscr.mp-flowpv{grid-template-columns:minmax(0,1fr) 440px}
+  .mp-desk .mp-flowpv .mp-side{max-height:calc(100vh - 112px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-bottom:2px}
+  .mp-desk .mp-flowpv .mp-sidego{position:sticky;bottom:0;z-index:2;flex:none;box-shadow:0 -10px 14px -4px var(--bg)}
   .mp-desk .mp-clip{width:168px !important}
   .mp-desk .mp-shot{width:200px !important}
   /* รีวิวบนสุดหน้าแรก (เจ้าของสั่ง 2026-12-17) — แผงรีวิวที่กดขยาย: คอมแบ่ง 2 คอลัมน์ (รายการรีวิว | ช่องให้คะแนน) */
@@ -113,6 +117,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="./config.js"></script>
+<script src="./preview.js?v=20261218d"></script><!-- ตัวอย่างงานจริง 3 แบบ (window.MPV) — แก้ preview.js แล้วต้องเปลี่ยน ?v= กัน cache -->
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
@@ -950,6 +955,49 @@ function MpRevPanel({ v }){ // แผงรีวิวเต็ม (กดข�
   );
 }
 
+// ── ตัวอย่างงานจริง (เจ้าของสั่ง 2026-12-18): กล่องภาพวัดความกว้างตัวเอง แล้วให้ preview.js (window.MPV) วาดตามขนาดกล่องจริง ──
+function MpPvBox({ pv, ratio, maxH }){
+  const ref = React.useRef(null);
+  const [w, setW] = React.useState(0);
+  React.useLayoutEffect(() => {
+    const el = ref.current; if (!el) return;
+    const m = () => setW(el.clientWidth);
+    m();
+    let ro = null;
+    try { ro = new ResizeObserver(m); ro.observe(el); } catch (e) { window.addEventListener('resize', m); }
+    return () => { if (ro) ro.disconnect(); else window.removeEventListener('resize', m); };
+  }, []);
+  const h = Math.round(Math.max(220, Math.min(w * (ratio || 0.74), maxH || 560)));
+  return (
+    <div ref={ref} style={{ width: '100%', height: h + 'px', borderRadius: '14px', overflow: 'hidden', background: '#e9ecf2', position: 'relative' }}>
+      {pv.counting
+        ? <div style={css("position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#55617d")}>กำลังอ่านไฟล์…</div>
+        : w > 0 && <div dangerouslySetInnerHTML={{ __html: pv.html(w, h) }}/>}
+    </div>
+  );
+}
+// เนื้อในแผงตัวอย่าง: สลับไฟล์ (ถ้ามีหลายไฟล์) · แท็บ 3 แบบ · ภาพ · คำกำกับ — ใช้ทั้งแผงข้างหน้าสั่ง (คอม) และแผ่นเลื่อน/หน้าต่างขยาย (big)
+function MpPvPanel({ pv, big, desk }){
+  const maxH = big ? (desk ? Math.max(320, window.innerHeight - 290) : Math.max(260, window.innerHeight * 0.52)) : 330;
+  return (
+    <React.Fragment>
+      {pv.files.length > 0 && (
+        <div style={css("display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px")}>
+          {pv.files.map(x => (
+            <button key={x.j} onClick={x.pick} style={css("height:30px;padding:0 12px;border-radius:99px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;border:" + (x.on ? "1.5px solid var(--acc)" : "1px solid var(--line)") + ";background:" + (x.on ? "var(--accSoft)" : "var(--card)") + ";color:" + (x.on ? "var(--acc)" : "var(--ink)"))}>ไฟล์ {x.j + 1}</button>
+          ))}
+        </div>
+      )}
+      <div style={css("display:flex;background:var(--soft);border-radius:12px;padding:3px;gap:3px;margin-bottom:10px")}>
+        {pv.tabs.map(t => (
+          <button key={t.k} onClick={t.pick} style={css("flex:1;min-width:0;height:34px;border:none;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;background:" + (t.on ? "var(--card)" : "transparent") + ";color:" + (t.on ? "var(--acc)" : "var(--sub)") + (t.on ? ";box-shadow:0 1px 3px rgba(0,0,0,.12)" : ""))}>{t.label}</button>
+        ))}
+      </div>
+      <MpPvBox pv={pv} ratio={big ? (desk ? 0.56 : 0.8) : 0.76} maxH={maxH}/>
+      <div style={css("margin-top:8px;font-size:11.5px;color:var(--sub);line-height:1.55")}>ภาพจำลองจากไฟล์และสเปกที่เลือก — สีบนจออาจต่างจากงานพิมพ์จริงเล็กน้อย{pv.noFile ? ' · ไฟล์นี้ถูกกู้คืนจากร่าง จึงยังไม่มีรูปหน้าให้ดู (แนบไฟล์ใหม่เพื่อดูตัวอย่างเต็ม)' : ''}</div>
+    </React.Fragment>
+  );
+}
 function BillPrint({ v }){
   if (!v.billLines) return (
     <React.Fragment>
@@ -1006,6 +1054,7 @@ class App extends React.Component {
       shopRain: false, // โหมดฝนตก (ร้านกดจากหลังบ้าน) — ทุกงานแบบจัดส่ง (Pro+Standard) บังคับรถยนต์
       shopNightOff: false, // หลังบ้านบังคับปิดโหมดกลางคืนชั่วคราว (shop_status.night_off) — เว็บเป็นกลางวันปกติ ไว้แคปจอทำสื่อ (2026-09-12)
       prevOk: {}, prevOpen: false, // ตัวอย่างงาน Pro: ประเภทที่มีรูปจริง (พรีโหลดเช็คตอนเปิดเว็บ) + สถานะขยายรูปเต็มจอ
+      pvOpen: false, pvFile: 0, pvTab: null, pvTick: 0, // ตัวอย่างงานจริงจากไฟล์ลูกค้า (2026-12-18): pvOpen = ชื่อหน้าที่เปิดแผ่นตัวอย่าง · pvTab null = แท็บตามประเภทงาน · pvTick = รูปหน้าวาดเสร็จเพิ่ม
       popSpots: POP_SPOTS, // จุดส่งยอดนิยม — โหลดของจริงจากฐานข้อมูล (pop_spots) ทับตอนเปิดเว็บ
       recvSel: false, vehSel: false, // หน้าจุดส่งแบบทีละขั้น: เลือกการรับงานก่อน → เลือกพาหนะ → ค่อยบอกจุดส่ง
       rcOn: false, rcName: (rc0 && rc0.name) || '', rcAddr: (rc0 && rc0.addr) || '', rcTax: (rc0 && rc0.tax) || '', rcPhone: (rc0 && rc0.phone) || '', rcView: null, logoutArm: false, // ใบเสร็จรับเงิน + ยืนยันออกจากระบบ
@@ -1912,6 +1961,79 @@ class App extends React.Component {
     finally { try { URL.revokeObjectURL(url); } catch (e) {} }
   }
 
+  // ── ตัวอย่างงานจริง (เจ้าของสั่ง 2026-12-18 · ทำครบ 3 แบบ เสมือนจริง/เทียบขนาด/ทีละแผ่น — ตัววาดอยู่ preview.js) ──
+  // วาดหน้า PDF ของลูกค้าในเครื่องเป็นรูป (ไม่อัปโหลดเพิ่ม) เก็บในแคช this._pvc[uid] = { urls: {'0', '0h'}, ar, q, busy, doc }
+  // ไม่มีตัวไฟล์ (กู้ร่าง/ไฟล์ใหญ่เกิน 250MB) = ใช้รูปหน้าแรก thumb ที่มีอยู่ · หน้าอื่นเป็นกล่องเทา
+  pvEntry(f){
+    const c = this._pvc || (this._pvc = {});
+    return c[f.uid] || (c[f.uid] = { urls: {}, ar: 0, q: [], busy: false, doc: null, err: false });
+  }
+  pvPage(f, i, hi){
+    if (!f) return '';
+    const e = this.pvEntry(f), key = i + (hi ? 'h' : '');
+    if (e.urls[key]) return e.urls[key];
+    const lo = e.urls[String(i)], hiU = e.urls[i + 'h'];
+    if (!hi && hiU) return hiU;
+    const fallback = lo || (i === 0 && f.thumb ? f.thumb : '');
+    if (!f.file || e.err || f.file.size > 250 * 1024 * 1024 || f.counting) return fallback;
+    if (!e.q.includes(key)) { e.q.push(key); this.pvPump(f, e); }
+    return fallback;
+  }
+  async pvPump(f, e){
+    if (e.busy) return;
+    e.busy = true;
+    try {
+      if (!e.doc) { const lib = await this.loadPdfJs(); e.doc = await lib.getDocument({ data: await f.file.arrayBuffer() }).promise; }
+      while (e.q.length) {
+        const key = e.q.shift(), hi = key.endsWith('h'), i = parseInt(key, 10);
+        if (!(i >= 0 && i < e.doc.numPages)) continue;
+        const page = await e.doc.getPage(i + 1), v1 = page.getViewport({ scale: 1 });
+        if (i === 0) e.ar = v1.width / v1.height;
+        const vp = page.getViewport({ scale: (hi ? 1100 : 520) / Math.max(v1.width, v1.height) });
+        const cv = document.createElement('canvas'); cv.width = Math.ceil(vp.width); cv.height = Math.ceil(vp.height);
+        const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height);
+        await page.render({ canvasContext: cx, viewport: vp, intent: 'print' }).promise; // intent print = ไม่รอ rAF (เหมือน scanColor)
+        const blob = await new Promise(r => { try { cv.toBlob(r, 'image/jpeg', 0.85); } catch (er) { r(null); } });
+        e.urls[key] = blob ? URL.createObjectURL(blob) : cv.toDataURL('image/jpeg', 0.85);
+        cv.width = cv.height = 0;
+        if (!this._pvT) this._pvT = setTimeout(() => { this._pvT = null; this.setState(st => ({ pvTick: (st.pvTick || 0) + 1 })); }, 150);
+      }
+    } catch (er) { console.error('preview page:', er); e.err = true; if (!this._pvT) this._pvT = setTimeout(() => { this._pvT = null; this.setState(st => ({ pvTick: (st.pvTick || 0) + 1 })); }, 150); }
+    finally { e.busy = false; }
+  }
+  // คืนหน่วยความจำ: ไฟล์ที่ถูกลบไปแล้ว = ทิ้งรูป+เอกสาร · keepDocs false = ปิดตัวอ่าน PDF ทุกไฟล์ (รูปที่วาดแล้วยังอยู่)
+  pvGc(keepDocs = true){
+    const c = this._pvc; if (!c) return;
+    const live = new Set(this.state.files.map(f => f.uid));
+    Object.keys(c).forEach(uid => {
+      const e = c[uid];
+      if (!live.has(uid)) { Object.values(e.urls).forEach(u => { if (String(u).startsWith('blob:')) try { URL.revokeObjectURL(u); } catch (er) {} }); }
+      if ((!live.has(uid) || !keepDocs) && e.doc && !e.busy) { try { e.doc.destroy(); } catch (er) {} e.doc = null; }
+      if (!live.has(uid)) delete c[uid];
+    });
+  }
+  // สเปกของไฟล์ i สำหรับตัววาด (preview.js) — อ่านจากตัวเลือกจริงชุดเดียวกับที่คิดราคา (fileOpt / สเปก Pro รายไฟล์)
+  pvSpec(i){
+    const s = this.state, f = s.files[i];
+    if (!f) return null;
+    const e = this.pvEntry(f);
+    const base = { n: Math.max(1, f.pages || 1), ar: e.ar || 0, pg: (j, hi) => this.pvPage(f, j, hi), bw: () => false };
+    if (s.tier !== 'pro') {
+      const o = this.fileOpt(f);
+      let bw = () => false;
+      if (s.ptype === 'bw') bw = () => true;
+      else if (s.ptype === 'mix') { const set = ((this.mixInfo().list[i]) || {}).set || new Set(); bw = (j) => !set.has(j + 1); }
+      return { ...base, k: 'doc', bw, color: s.ptype === 'bw' ? 'bw' : s.ptype === 'mix' ? 'mix' : 'color', sides: o.sides, nup: o.nup, orient: o.orient, bind: o.bind, copies: o.copies, photo: o.media === 'photo' };
+    }
+    const st = { ...s, ...this.proSpecOf(i) }, k = st.proType;
+    if (!PRO_TYPES.some(t => t.k === k)) return { ...base, k: '' };
+    return { ...base, k, bw: () => k === 'blueprint', size: st.proSize, sides: st.sides === 2 ? 2 : 1, orient: st.orient, lam: st.proLam || 'none', film: st.proFilm,
+      paper: st.proPoPaper || 'art', board: st.proBoard || '', stand: !!st.proStand, staple: !!st.proStaple, qty: st.proQty || 100,
+      sqm: k === 'vinyl' ? vinylSqm(st) : 0, copies: PRO_NO_COPIES(k) ? 1 : Math.max(1, st.copies || 1), pbind: k === 'foldbook' ? st.proBind : '',
+      stk: k === 'sticker' ? { t: f.stk || 'pp', w: parseFloat(f.w) || 0, h: parseFloat(f.h) || 0 } : null };
+  }
+  pvShow(i){ this.pvGc(); this.setState({ pvFile: i, pvOpen: this.state.screen }); }
+
   // ── นับจำนวนหน้าอัตโนมัติ ──
   loadPdfJs(){
     if (this._pdfjsP) return this._pdfjsP;
@@ -2333,7 +2455,7 @@ class App extends React.Component {
       const act = Math.max(0, Math.min(st.proActive || 0, n - 1));
       if (j === act) return null;
       const files = st.files.map((x, k) => k === act ? { ...x, pro: pickProSpec(st) } : x);
-      return { files, proActive: j, ...(files[j].pro || pickProSpec(st)) };
+      return { files, proActive: j, pvFile: j, ...(files[j].pro || pickProSpec(st)) }; // pvFile: แผงตัวอย่างงานจริงตามไฟล์ที่กำลังเลือกสเปก
     });
   }
   // ลบไฟล์ (ทุกระดับงาน): งาน Pro หลายไฟล์ต้องขยับไฟล์ที่กำลังเลือก + โหลดสเปกให้ถูกไฟล์
@@ -4157,6 +4279,23 @@ class App extends React.Component {
       // ตัวอย่างงานจริง: ป้ายเทา "ตัวอย่างงาน" ท้ายแถวเลือกประเภท (เฉพาะประเภทที่มีรูปจริง) · แตะป้าย = รูปขยายเต็มจอ
       prevOk: s.prevOk,
       prevOpen: s.prevOpen, openPrev: (k) => this.setState({ prevOpen: k }), closePrev: () => this.setState({ prevOpen: false }),
+      // ตัวอย่างงานจริง (2026-12-18): คอม = แผงข้างตัวเลือกสเปกในหน้าสั่ง (อัปเดตสดตามสเปก) + ปุ่มขยาย · มือถือ = ปุ่มบนการ์ดไฟล์ เปิดแผ่นเลื่อนขึ้น · หน้าตรวจสอบเปิดได้ทั้งสองแบบ
+      pv: (() => {
+        this.pvGc();
+        if (!window.MPV || !s.files.length || !(s.screen === 'order' || s.screen === 'review')) return null;
+        const i = Math.max(0, Math.min(s.pvFile || 0, s.files.length - 1)), f = s.files[i], sp = this.pvSpec(i);
+        const tab = s.pvTab || window.MPV.defTab(sp);
+        const close = () => { this.setState({ pvOpen: false }); if (!s.desk) this.pvGc(false); };
+        return {
+          i, tab, name: f.name, counting: !!f.counting, open: s.pvOpen === s.screen, onOrder: s.screen === 'order',
+          files: s.files.length > 1 ? s.files.map((x, j) => ({ j, on: j === i, pick: () => this.setState({ pvFile: j }) })) : [],
+          tabs: window.MPV.TABS.map(([k, label]) => ({ k, label, on: k === tab, pick: () => this.setState({ pvTab: k }) })),
+          html: (w, h) => f.counting ? '' : window.MPV.render(tab, sp, w, h),
+          noFile: !f.file && !f.thumb,
+          show: (j) => this.pvShow(j == null ? i : j), pick: (j) => this.setState({ pvFile: j }), close,
+          goNext: () => { close(); if (s.screen === 'order') this.vals().toDelivery(); }
+        };
+      })(),
       prevLabel: s.prevOpen ? ((PRO_TYPES.find(t => t.k === s.prevOpen) || {}).label || '') : '',
       popSpots: s.popSpots,
       recvSel: s.recvSel, vehSel: s.vehSel, // สถานะขั้นตอนหน้าจุดส่ง (เลือกแล้วถึงเปิดขั้นถัดไป)
@@ -5365,7 +5504,7 @@ class App extends React.Component {
 
         {/* ── Order (Step 1) ── */}
         {v.isOrder && (
-          <div className="mp-flowscr" style={css("padding:18px 20px 110px;display:flex;flex-direction:column;gap:14px")}>
+          <div className="mp-flowscr mp-flowpv" style={css("padding:18px 20px 110px;display:flex;flex-direction:column;gap:14px")}>
             <div className="mp-flowmain">{/* โหมดคอม: คอลัมน์ซ้าย */}
             <MpStepper cur={1} max={v.stepMax} onJump={v.jumpStep}/>
             {v.alertBn && <div style={css("background:#fff0f0;border:1px solid #ffa8a8;border-radius:12px;padding:10px 14px;font-size:13px;color:#c92a2a;font-weight:700;line-height:1.5")}>⚠️ {v.alertBn.title}</div>}
@@ -5411,6 +5550,10 @@ class App extends React.Component {
                       </div>}
                   <button onClick={f.del} style={css("border:none;background:none;color:var(--sub);font-size:14px;cursor:pointer")}>✕</button>
                 </div>
+                {/* ตัวอย่างงานจริง (2026-12-18): มือถือ = เปิดแผ่นเลื่อนขึ้น · คอม = สลับแผงตัวอย่างด้านขวามาที่ไฟล์นี้ */}
+                {v.pv && !f.counting && (
+                  <button onClick={() => v.desk ? v.pv.pick(i) : v.pv.show(i)} style={css("margin-top:8px;height:32px;padding:0 12px;border-radius:9px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--acc);color:var(--acc);background:" + (v.desk && v.pv.i === i ? "var(--accSoft)" : "var(--card)"))}>👁 {v.desk ? (v.pv.i === i ? 'กำลังแสดงในแผงตัวอย่าง →' : 'แสดงตัวอย่างงานจริง') : 'ดูตัวอย่างงานจริง'}</button>
+                )}
                 {f.big && (
                   <div style={css("margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)")}>
                     {f.upDone ? (
@@ -5740,6 +5883,17 @@ class App extends React.Component {
             </div>
             </div>{/* /mp-flowmain */}
             <div className="mp-side">{/* โหมดคอม: คอลัมน์ขวา (สรุปราคา + ปุ่มไปต่อ) ติดตามเลื่อน */}
+            {/* ตัวอย่างงานจริง (คอม 2026-12-18): อยู่ข้างตัวเลือกสเปกตลอด — เปลี่ยนสเปกฝั่งซ้าย ภาพเปลี่ยนตามทันที · ⤢ ขยาย = หน้าต่างใหญ่ */}
+            {v.desk && v.pv && (
+              <div style={css("background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px")}>
+                <div style={css("display:flex;align-items:center;gap:8px;margin-bottom:8px")}>
+                  <div style={css("flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap")}><span style={css("font-size:14px;font-weight:800")}>ตัวอย่างงานจริง</span> <span style={css("font-size:11.5px;font-weight:700;color:#10b981")}>● อัปเดตตามสเปก</span></div>
+                  <button onClick={() => v.pv.show()} style={css("flex:none;height:30px;padding:0 11px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit")}>⤢ ขยาย</button>
+                </div>
+                <div style={css("margin:-4px 0 8px;font-size:12px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap")}>{v.pv.name}</div>
+                <MpPvPanel pv={v.pv} desk/>
+              </div>
+            )}
             <div style={css("background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px")}>
               <div style={css("font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--sub);letter-spacing:1px")}>ราคาโดยประมาณ</div>
               <div style={css("margin-top:8px;display:flex;flex-direction:column;gap:5px;font-size:12.5px")}>
@@ -5760,7 +5914,7 @@ class App extends React.Component {
                 </div>
               </div>
             )}
-            <button onClick={v.toDelivery} style={css("width:100%;height:50px;border:none;border-radius:14px;color:#fff;font-size:15px;font-weight:700;cursor:pointer;background:" + (v.bigUp ? "#b8b8ad" : "var(--acc)"))}>{v.bigUp ? '⏳ รอไฟล์ใหญ่อัปโหลด… ' + v.bigUp.pct + '%' : 'ต่อไป: จุดส่ง & เวลา →'}</button>
+            <button className="mp-sidego" onClick={v.toDelivery} style={css("width:100%;height:50px;border:none;border-radius:14px;color:#fff;font-size:15px;font-weight:700;cursor:pointer;background:" + (v.bigUp ? "#b8b8ad" : "var(--acc)"))}>{v.bigUp ? '⏳ รอไฟล์ใหญ่อัปโหลด… ' + v.bigUp.pct + '%' : 'ต่อไป: จุดส่ง & เวลา →'}</button>
             </div>{/* /mp-side */}
           </div>
         )}
@@ -6031,6 +6185,7 @@ class App extends React.Component {
                     <div style={css("font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap")}>{f.name}</div>
                     <div style={css("font-size:12px;color:var(--sub);margin-top:2px")}>{f.stMode ? '🏷️ ' + (f.stText || f.qty + ' ชิ้น') : f.pages + ' หน้า'}{!v.isPro && f.opt && f.opt.copies > 1 ? ' × ' + f.opt.copies + ' ชุด' : ''}{v.isColorType && f.scanned ? ' · 🎨 สีเยอะ ' + f.heavy + ' หน้า' : ''}{v.isMix && f.mix ? (f.mix.set.size === 0 ? ' · 📄 ขาวดำทั้งไฟล์' : f.mix.cBw === 0 ? <React.Fragment> · {React.cloneElement(ICON_COLORPRINT, { width: 14, height: 14, style: { verticalAlign: '-2px' } })} สีทั้งไฟล์{f.mix.ch > 0 ? ' (สีเยอะ ' + f.mix.ch + ')' : ''}</React.Fragment> : ' · 🎨 หน้าสี ' + pagesToRanges([...f.mix.set]) + ' · ที่เหลือขาวดำ') : ''}{f.big ? ' · ส่งผ่าน Google Drive' : ''}{f.slideBw && f.slideBw.length ? ' · 🖼️ หน้าพื้นสีเต็ม ' + f.slideBw.length + ' หน้า (ขาวดำ ฿' + SLIDE_PRICE + '/หน้า)' : ''}</div>
                     {f.thumb && <div style={css("font-size:11px;color:var(--sub)")}>↑ รูปตัวอย่างหน้าแรกจากไฟล์จริง</div>}
+                    {v.pv && <button onClick={() => v.pv.show(i)} style={css("margin-top:6px;height:30px;padding:0 11px;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;border:1.5px solid var(--acc);color:var(--acc);background:var(--card)")}>👁 ดูตัวอย่างงานจริง</button>}
                   </div>
                 </div>
               ))}
@@ -6757,6 +6912,23 @@ class App extends React.Component {
         })()}
 
         {/* ── ขยายรูปตัวอย่างงาน Pro ── */}
+        {/* ── ตัวอย่างงานจริง (2026-12-18): มือถือ = แผ่นเลื่อนขึ้นจากด้านล่าง · คอม = หน้าต่างใหญ่กลางจอ (กด ⤢ ขยาย / ปุ่มในหน้าตรวจสอบ) ── */}
+        {v.pv && v.pv.open && (
+          <div onClick={v.pv.close} style={css("position:fixed;inset:0;background:rgba(10,15,30,.5);z-index:75;display:flex;justify-content:center;align-items:" + (v.desk ? "center;padding:24px" : "flex-end"))}>
+            <div onClick={(e) => e.stopPropagation()} style={css("width:100%;box-sizing:border-box;overflow-y:auto;background:var(--card);box-shadow:0 -10px 40px rgba(0,0,0,.25);" + (v.desk ? "max-width:1040px;max-height:94vh;border-radius:20px;padding:18px 22px 20px" : "max-width:560px;max-height:92vh;border-radius:22px 22px 0 0;padding:10px 14px calc(16px + env(safe-area-inset-bottom))"))}>
+              {!v.desk && <div style={css("width:42px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 10px")}></div>}
+              <div style={css("display:flex;align-items:center;gap:10px;margin-bottom:10px")}>
+                <div style={css("flex:1;min-width:0;font-size:16px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap")}>ตัวอย่างงานจริง · {v.pv.name}</div>
+                <button onClick={v.pv.close} aria-label="ปิด" style={css("flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--soft);color:var(--ink);font-size:15px;cursor:pointer")}>✕</button>
+              </div>
+              <MpPvPanel pv={v.pv} big desk={v.desk}/>
+              <div style={css("display:flex;gap:8px;margin-top:12px")}>
+                <button onClick={v.pv.close} style={css("flex:1;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;font-weight:700;cursor:pointer;font-family:inherit")}>{v.pv.onOrder ? 'แก้สเปก' : 'ปิด'}</button>
+                {v.pv.onOrder && <button onClick={v.pv.goNext} style={css("flex:1.4;height:46px;border-radius:12px;border:none;background:var(--acc);color:#fff;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit")}>ถูกต้อง ไปต่อ →</button>}
+              </div>
+            </div>
+          </div>
+        )}
         {v.prevOpen && (
           <div onClick={v.closePrev} style={css("position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:70;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;cursor:pointer")}>
             <img src={'assets/pro/' + v.prevOpen + '.jpg'} alt="" style={css("max-width:100%;max-height:82vh;border-radius:12px;object-fit:contain")}/>
