@@ -117,6 +117,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="./config.js"></script>
+<script src="./prices.js?v=20261218a"></script><!-- ราคา+เวลาผลิตที่เจ้าของแก้เองในหลังบ้าน (window.MPP) — แก้ prices.js แล้วเปลี่ยน v= -->
 <script src="./preview.js?v=20261218d"></script><!-- ตัวอย่างงานจริง 3 แบบ (window.MPV) — แก้ preview.js แล้วต้องเปลี่ยน ?v= กัน cache -->
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -447,13 +448,13 @@ const PRO_BINDS = ['ไสกาว', 'ปกแข็ง', 'สันห่ว�
 // เรทค่าเข้าเล่ม Standard ใหม่ (เจ้าของสั่ง 2026-10-09 — ใช้ทุกแบบรวมสันเกลียว): นับ "แผ่นกระดาษจริง" ต่อเล่ม
 // ไม่เกิน 99 แผ่น ฿40 · 100-199 แผ่น ฿70 · จากนั้น +฿30 ทุก 100 แผ่น (200-299 = ฿100 · 300-399 = ฿130 …)
 // แผ่นจริง = หน้าเอกสาร ÷ (หน้า-หลัง 2 : หน้าเดียว 1) ÷ หน้าต่อแผ่น (nup) — ปัดขึ้นรายไฟล์ (ไฟล์ใหม่เริ่มแผ่นใหม่เสมอ)
-const stdBindPrice = (sheets) => sheets < 100 ? 40 : 70 + 30 * Math.floor((sheets - 100) / 100);
-const STD_BIND_SUB = 'เริ่ม ฿40 (ไม่เกิน 99 แผ่น) · 100-199 แผ่น ฿70 · +฿30 ทุก 100 แผ่นถัดไป';
+const stdBindPrice = (sheets) => PRICES ? PRICES.bindPrice(sheets, PV) : (sheets < 100 ? 40 : 70 + 30 * Math.floor((sheets - 100) / 100)); // เรทแก้ได้ในหลังบ้าน (prices.js bind.*)
+let STD_BIND_SUB = 'เริ่ม ฿40 (ไม่เกิน 99 แผ่น) · 100-199 แผ่น ฿70 · +฿30 ทุก 100 แผ่นถัดไป';
 const STD_BIND_SHORT = { coil: 'สันห่วง/สันเกลียว', tape: 'เทปผ้า (แลคซีน)', glue: 'สันกาว' }; // ป้ายสั้นบนปุ่มเลือกรายไฟล์ (2026-10-12)
 const STD_BINDS = [
-  { k: 'coil', ic: 'bindCoil', name: 'เข้าเล่มสันห่วงกระดูกงู / สันเกลียว', sub: 'เจาะรูใส่สันห่วงพลาสติก เปิดกางได้สุด · ' + STD_BIND_SUB, price: 40 }, // ราคาจริงคิดตามหนา stdBindPrice — price ใช้เป็นฐานโชว์เท่านั้น
-  { k: 'tape', ic: 'bindTape', name: 'เข้าเล่มเทปผ้า (แลคซีน)', sub: 'เย็บแล้วปิดสันด้วยเทปผ้า เรียบร้อยทนทาน · ' + STD_BIND_SUB, price: 40 },
-  { k: 'glue', ic: 'bindGlue', name: 'เข้าเล่มสันกาว', sub: 'ไสสันทากาว เรียบเนียนเหมือนหนังสือ · ' + STD_BIND_SUB, price: 40 },
+  { k: 'coil', ic: 'bindCoil', name: 'เข้าเล่มสันห่วงกระดูกงู / สันเกลียว', sub0: 'เจาะรูใส่สันห่วงพลาสติก เปิดกางได้สุด · ', sub: 'เจาะรูใส่สันห่วงพลาสติก เปิดกางได้สุด · ' + STD_BIND_SUB, price: 40 }, // ราคาจริงคิดตามหนา stdBindPrice — price ใช้เป็นฐานโชว์เท่านั้น
+  { k: 'tape', ic: 'bindTape', name: 'เข้าเล่มเทปผ้า (แลคซีน)', sub0: 'เย็บแล้วปิดสันด้วยเทปผ้า เรียบร้อยทนทาน · ', sub: 'เย็บแล้วปิดสันด้วยเทปผ้า เรียบร้อยทนทาน · ' + STD_BIND_SUB, price: 40 },
+  { k: 'glue', ic: 'bindGlue', name: 'เข้าเล่มสันกาว', sub0: 'ไสสันทากาว เรียบเนียนเหมือนหนังสือ · ', sub: 'ไสสันทากาว เรียบเนียนเหมือนหนังสือ · ' + STD_BIND_SUB, price: 40 },
 ];
 // ── ราคางาน Pro (เจ้าของกำหนด 2026-08-20) — ต่อแผ่น ──
 const POSTER_SHEET = { A0: 500, A1: 250, A2: 125, A3: 50, A4: 25 };   // โปสเตอร์ /แผ่น (ด้านหน้าเดียว) — หน้า-หลัง ×2 · ไม่มีติดบอร์ด (A2-A0 ปรับใหม่ 2026-09-11)
@@ -467,19 +468,19 @@ const FOLDBOOK_BOOK = {
   A2: { book: 'A3', perPage: 50, minPages: 1, minCopies: 1 }
 };
 const PLATE_SHEET  = { A0: 600, A1: 300, A2: 150, A3: 75, A4: 38 };   // เพลท /แผ่น — รวมติดบอร์ดแล้วเสมอ · พิมพ์ด้านหน้าอย่างเดียว (2026-09-13 เจ้าของยกเลิกค่าบอร์ดแยก PLATE_BOARD + ตัดพลาสวูด — กลับเป็นแบบเดิม: ลูกค้าแค่เลือกชนิดบอร์ด ฟรี)
-const PRO_SPECIAL_PAPER = 5;   // กระดาษพิเศษ /แผ่น (โปสเตอร์+เพลท)
-const PRO_LAM_ONE = 5;         // เคลือบหน้าเดียว /แผ่น
-const PRO_LAM_TWO = 10;        // เคลือบหน้า-หลัง /แผ่น
-const PRO_POSTCARD_SHEET = 50; // Postcard A3 (9 ใบ/แผ่น)
+let PRO_SPECIAL_PAPER = 5;   // กระดาษพิเศษ /แผ่น (โปสเตอร์+เพลท)
+let PRO_LAM_ONE = 5;         // เคลือบหน้าเดียว /แผ่น
+let PRO_LAM_TWO = 10;        // เคลือบหน้า-หลัง /แผ่น
+let PRO_POSTCARD_SHEET = 50; // Postcard A3 (9 ใบ/แผ่น)
 // ── สติ๊กเกอร์ v3 (เจ้าของสั่ง 2026-09-15): ลูกค้าเลือก "จำนวนแผ่น" — ระบบคำนวณชิ้นสูงสุดต่อแผ่นให้อัตโนมัติจากขนาดชิ้น ──
 // ฐานคำนวณ: PP = A3 Super/Plus 13"×19" (33.02×48.26 ซม.) · PVC = 1 ตร.ม. (100×100 ซม.) — ขอบแผ่นข้างละ 0.5 ซม. + ช่องไฟระหว่างชิ้น 0.5 มม. (เจ้าของยืนยัน) ลองทั้งแนวตั้ง/นอน เอาที่วางได้เยอะสุด
 // เทียบตัวอย่างจริงจากร้าน: 5.5×8.8 ซม. → 25 ชิ้น/แผ่น 13"×19" (5×5) ✓
 const STK_SHEET = { pp: { w: 33.02, h: 48.26 }, pvc: { w: 100, h: 100 } };
 const STK_MARGIN = 0.5, STK_GAP = 0.05;
 const stkUnit = (t) => t === 'pvc' ? 'ตร.ม.' : 'แผ่น';
-const STK_PP_SHEET = 50;   // PP ฿/แผ่น 13"×19"
+let STK_PP_SHEET = 50;   // PP ฿/แผ่น 13"×19"
 const STK_PP_TIER = [[100, 33], [50, 35]]; // PP ลดอัตโนมัติตามแผ่นรวม: ≥100 แผ่น ฿33 · ≥50 แผ่น ฿35
-const STK_PVC_SQM = 550;   // PVC ฿/ตร.ม. (1 หน่วย = 100×100 ซม.)
+let STK_PVC_SQM = 550;   // PVC ฿/ตร.ม. (1 หน่วย = 100×100 ซม.)
 // วางชิ้น w×h ซม. ได้กี่ชิ้นต่อ 1 หน่วยของเนื้อ t ('pp' = แผ่น 13"×19" · 'pvc' = 1 ตร.ม.) — 0 = ชิ้นใหญ่เกินแผ่น (ทั้งสองแนว)
 function stickerPerSheet(w, h, t){
   const shp = STK_SHEET[t] || STK_SHEET.pp;
@@ -489,9 +490,9 @@ function stickerPerSheet(w, h, t){
   return Math.max(fit(w, h), fit(h, w));
 }
 const PRO_PORTFOLIO = { one: 50, two: 100, staple: 20 };  // A3 พับครึ่ง พิมพ์+เคลือบ /แผ่น · เย็บ +20/ชุด
-const PRO_FOLDBOOK_BIND = 20; // พับครึ่ง (เข้าเล่ม/เมนู): เข้าเล่ม +20/ชุด ทุกแบบ · ค่าแผ่นใช้ตาราง FOLDBOOK_SHEET (A2 100/A3 50/A4 25) หน้า-หลัง ×2
+let PRO_FOLDBOOK_BIND = 20; // พับครึ่ง (เข้าเล่ม/เมนู): เข้าเล่ม +20/ชุด ทุกแบบ · ค่าแผ่นใช้ตาราง FOLDBOOK_SHEET (A2 100/A3 50/A4 25) หน้า-หลัง ×2
 const PRO_NAMECARD = { one: 250, two: 450 };              // ต่อ 100 ใบ (A3 4 แผ่น)
-const VINYL_SQM = 150; // ไวนิล ฿/ตร.ม. (เจ้าของสั่ง 2026-11-17) — ลูกค้ากรอกจำนวน ตร.ม. เป็นจำนวนเต็ม ขั้นต่ำ 1
+let VINYL_SQM = 150; // ไวนิล ฿/ตร.ม. (เจ้าของสั่ง 2026-11-17) — ลูกค้ากรอกจำนวน ตร.ม. เป็นจำนวนเต็ม ขั้นต่ำ 1
 const vinylSqm = (st) => Math.max(1, Math.min(999, Math.ceil(parseFloat(st.proSqm) - 1e-9 || 0))); // พิมพ์ทศนิยม = ปัดขึ้น (1.5 → 2) · ช่องว่างระหว่างพิมพ์ = 1 · เพดาน 999
 const PRO_NO_COPIES = (k) => k === 'sticker' || k === 'vinyl'; // ประเภทที่ไม่มีจำนวนชุด (ล็อก 1)
 const PRO_STANDEE = { base: 380, stand: 480 };            // 60×120 ซม. / ใส่ขาตั้ง
@@ -501,9 +502,10 @@ const POSTER_PRICE = { A5: 10, A4: 15, A3: 30, A2: 130, A1: 250, A0: 500 };
 //   กลางวัน: 1–75 หน้า ฿1 · 76–150 ฿0.75 · เกิน 150 ฿0.50
 //   กลางคืน (22:00–06:00): ขั้นขยับขึ้น 1–100 ฿1 · 101–200 ฿0.75 · เกิน 200 ฿0.50
 // หน้า-หลังพิมพ์ 2 ด้านก็คิด 2 หน้า — ด้านหลังไม่ฟรี (นโยบาย 2026-08-27) · การกำหนดหน้า (nup) เท่านั้นที่ทำให้จำนวนหน้าพิมพ์ลดลง
-const PHOTO_PRICE = CONFIG.photoPaperPrice ?? 25; // กระดาษโฟโต้ ฿/หน้าพิมพ์ (พิมพ์สี Standard) — แก้ที่ CONFIG.photoPaperPrice
-const SLIDE_PRICE = CONFIG.slidePrice ?? 3; // ขาวดำหน้าพื้นสีเต็ม (สไลด์) ฿/หน้าพิมพ์ — แก้ที่ CONFIG.slidePrice
+let PHOTO_PRICE = CONFIG.photoPaperPrice ?? 25; // กระดาษโฟโต้ ฿/หน้าพิมพ์ (พิมพ์สี Standard) — แก้ที่ CONFIG.photoPaperPrice
+let SLIDE_PRICE = CONFIG.slidePrice ?? 3; // ขาวดำหน้าพื้นสีเต็ม (สไลด์) ฿/หน้าพิมพ์ — แก้ที่ CONFIG.slidePrice
 function bwSheetRate(totalSheets, sides, night){
+  if (PRICES) return PRICES.bwRate(totalSheets, night, PV); // ขั้น/จุดเปลี่ยนขั้นแก้ได้ในหลังบ้าน (prices.js bw.*) — บรรทัดล่างคือค่าเริ่มต้นเดิม
   if (night) return totalSheets > 200 ? 0.50 : totalSheets > 100 ? 0.75 : 1.00;
   return totalSheets > 150 ? 0.50 : totalSheets > 75 ? 0.75 : 1.00;
 }
@@ -515,6 +517,40 @@ function pageRate(ptype, size, sides, totalPages, night){
   if (ptype === 'poster') return POSTER_PRICE[size] || 15;
   return 1;
 }
+// ── ราคา/เวลาผลิตที่เจ้าของแก้เองในหลังบ้าน แท็บ 🛠 แก้ไขงานปริ้น (prices.js — เจ้าของสั่ง 2026-12-18) ──
+// PV = ชุดค่าที่หน้าเว็บ "ใช้อยู่" (สำเนาจาก PRICES.v ตอน applyPrices) — ค่าใหม่จากฐานข้อมูลยังไม่ถูกใช้จนกว่าจะเรียก applyPrices
+//   ลูกค้าอยู่หน้าชำระเงิน = เลื่อนไปก่อน (priceChanged) — ยอดที่โอนต้องตรงกับยอดที่บันทึกลงออเดอร์เสมอ
+// ไม่มี prices.js (โหลดไม่ขึ้น) = ค่าคงที่ด้านบนเท่าเดิมทุกตัว · ⚠️ เพิ่มค่าคงที่ราคาใหม่ = เพิ่มคีย์ใน prices.js + บรรทัดในนี้
+const PRICES = window.MPP || null;
+let PV = PRICES ? PRICES.v : null;
+let PRO_OFF = []; // ประเภท Pro ที่เจ้าของซ่อน (ปิดรับชั่วคราว)
+function applyPrices(){
+  if (!PRICES) return;
+  const V = PV = PRICES.v;
+  PRO_OFF = PRICES.off.slice();
+  Object.assign(CONFIG, { nightFee: V['fee.night'], expressFee: V['fee.exp'], colorLightPrice: V['col.l'], colorHeavyPrice: V['col.h'],
+    colorLightDuplex: V['col.l2'] / 2, colorHeavyDuplex: V['col.h2'] / 2, slidePrice: V.slide, photoPaperPrice: V.photo, etaProMin: PRICES.etaPro(V) });
+  ['A4', 'A3', 'A2', 'A1', 'A0'].forEach(z => { POSTER_SHEET[z] = V['poster.' + z]; PLATE_SHEET[z] = V['plate.' + z]; });
+  ['A4', 'A3', 'A2'].forEach(z => { FOLDBOOK_BOOK[z].perPage = V['fold.' + z]; });
+  ['A3', 'A2', 'A1'].forEach(z => { BLUEPRINT_PRICE[z] = V['bp.' + z]; });
+  Object.assign(PRO_PORTFOLIO, { one: V['port.one'], two: V['port.two'], staple: V['port.staple'] });
+  Object.assign(PRO_NAMECARD, { one: V['card.one'], two: V['card.two'] });
+  Object.assign(PRO_STANDEE, { base: V['standee.base'], stand: V['standee.stand'] });
+  STK_PP_TIER[0][1] = V['stk.pp100']; STK_PP_TIER[1][1] = V['stk.pp50'];
+  PHOTO_PRICE = V.photo; SLIDE_PRICE = V.slide; PRO_SPECIAL_PAPER = V.special; PRO_LAM_ONE = V['lam.one']; PRO_LAM_TWO = V['lam.two'];
+  PRO_POSTCARD_SHEET = V.postcard; STK_PP_SHEET = V['stk.pp']; STK_PVC_SQM = V['stk.pvc']; PRO_FOLDBOOK_BIND = V['fold.bind']; VINYL_SQM = V.vinyl;
+  STD_BIND_SUB = PRICES.bindSub(V);
+  STD_BINDS.forEach(b => { b.sub = b.sub0 + STD_BIND_SUB; b.price = V['bind.b']; });
+  const bw = PRINT_TYPES.find(t => t.k === 'bw'), col = PRINT_TYPES.find(t => t.k === 'color');
+  if (bw) bw.desc = PRICES.bwDesc(false, V);
+  if (col) col.desc = PRICES.colorRange(V) + '/หน้า ตามปริมาณสี สแกนให้อัตโนมัติ';
+}
+applyPrices();
+// ข้อความราคาที่ใช้หลายจุด (ตามค่าที่ใช้อยู่)
+const bwDescText = (night) => PRICES ? PRICES.bwDesc(night, PV) : (night ? 'หน้าละ ฿1 · เกิน 100 หน้า 75 สต. · เกิน 200 หน้า 50 สต.' : 'หน้าละ ฿1 · เกิน 75 หน้า 75 สต. · เกิน 150 หน้า 50 สต.');
+const colorRangeText = (dash) => PRICES ? PRICES.colorRange(PV, dash) : '฿5' + (dash || '-') + '7';
+const duplexL = () => (CONFIG.colorLightDuplex ?? 3.5) * 2, duplexH = () => (CONFIG.colorHeavyDuplex ?? 5) * 2; // หน้า-หลัง ฿/แผ่น
+const proHidden = (k) => PRO_OFF.indexOf(k) >= 0;
 // ขั้นสถานะของงาน Pro (ร้านอุดมสุขผลิต): แยกตามวิธีรับงาน
 const STEPS_PRO_SHIP = ['รับออเดอร์', 'กำลังผลิตสินค้า', 'กำลังจัดส่ง', 'ส่งแล้ว'];
 const STEPS_PRO_PICKUP = ['รับออเดอร์', 'กำลังผลิตสินค้า', 'เสร็จแล้ว มารับได้เลยครับ', 'รับสินค้าแล้ว']; // ขั้น 3 เจ้าของขอคำนุ่มขึ้น (2026-09-17)
@@ -551,7 +587,7 @@ const BANNER_RIBBON = { green: ['#FADF29', '#0B1E4A'], blue: ['#FADF29', '#0B1E4
 const PRO_OPEN_MIN = 8 * 60 + 30, PRO_CLOSE_MIN = 21 * 60; // นาทีนับจากเที่ยงคืน
 // ── เวลาผลิตงาน Standard (ตารางเจ้าของ 2026-12-17) — ⚠️ admin.html มี stdOwnMin สูตรเดียวกัน แก้ต้องแก้คู่
 //   n = จำนวนรอบ 150 หน้า · ปกติ 60n+30 (1.30/2.30/3.30…) · ด่วน 45n · เข้าเล่ม +30 ทั้งสองแบบ
-function stdEtaMin(n, express, book){ return (express ? n * 45 : n * 60 + 30) + (book ? 30 : 0); }
+function stdEtaMin(n, express, book){ if (PRICES) return PRICES.stdEta(n, express, book, PV); return (express ? n * 45 : n * 60 + 30) + (book ? 30 : 0); } // นาทีแก้ได้ในหลังบ้าน (prices.js st.*) — ค่าเริ่มต้นเดิมด้านขวา
 function proOpenFrom(ms){ // เวลาที่เริ่มผลิตได้จริง: อยู่ในเวลาผลิต = ทันที · ก่อนเปิด = 08:30 วันนั้น · หลังปิด/วันอาทิตย์ = 08:30 วันทำงานถัดไป
   const d = new Date(ms);
   for (let i = 0; i < 8; i++) {
@@ -1134,6 +1170,16 @@ class App extends React.Component {
         }).catch(() => {});
       } catch (e) {} };
       chkShop(); this._shopTimer = setInterval(chkShop, 20000); // poll สำรองทุก 20 วิ
+      // ราคา/เวลาผลิตที่เจ้าของเผยแพร่จากหลังบ้าน (ตาราง price_config) — เช็คตอนเปิดเว็บ + ทุก 60 วิ · ยังไม่สร้างตาราง = ใช้ค่าในโค้ด
+      const loadPrices = () => { try {
+        if (!PRICES || (document.hidden && this._priceOnce)) return;
+        this._priceOnce = true;
+        this.db.from('price_config').select('data,temp,updated_at').eq('id', 1).maybeSingle().then(({ data, error }) => {
+          if (error || !data) return;
+          if (PRICES.apply(data.data, data.temp, data.updated_at)) this.priceChanged();
+        }).catch(() => {});
+      } catch (e) {} };
+      loadPrices(); this._priceTimer = setInterval(loadPrices, 60000);
       // จุดส่งยอดนิยมจากหลังบ้าน (ตาราง pop_spots) — ยังไม่สร้างตาราง = ใช้ค่าสำรองในโค้ด
       const loadSpots = () => { try {
         this.db.from('pop_spots').select('*').order('ord', { ascending: true, nullsFirst: false }).order('created_at').then(({ data, error }) => {
@@ -1272,6 +1318,13 @@ class App extends React.Component {
     try { sessionStorage.setItem('mp_promo_seen', PROMO_POPUP.key); } catch (e) {}
     this.setState({ promoOpen: false });
   }
+  // ราคาที่เจ้าของเผยแพร่เปลี่ยน → ใช้ทันที ยกเว้นลูกค้าอยู่หน้าชำระเงิน (ยอด QR ต้องไม่ขยับ) — ใช้ตอนออกจากหน้านั้น
+  priceChanged(){
+    if (this.state.screen === 'pay') { this._pricePending = true; return; }
+    this._pricePending = false;
+    applyPrices();
+    this.setState(st => ({ priceTick: (st.priceTick || 0) + 1 }));
+  }
   componentDidUpdate(prevProps, prevState){
     // เปลี่ยนหน้า = เริ่มที่บนสุดเสมอ (เจ้าของแจ้ง 2026-11-13: กดอัปโหลดจากหน้าแรกแล้วหน้าสั่งพิมพ์ค้างกลางจอ ไม่เห็นกล่องแนบไฟล์)
     // ยกเว้นห้องแชท — syncChatScroll เลื่อนไปข้อความล่าสุดเอง
@@ -1279,6 +1332,7 @@ class App extends React.Component {
     this.syncNight(); this.syncMap(); this.syncChatScroll();
     if (prevState && ((prevState.user || {}).line_uid || '') !== ((this.state.user || {}).line_uid || '')) this.loadPerks();
     if (prevState && prevState.screen !== 'pay' && this.state.screen === 'pay') this.loadPerks().then(() => this.autoPickCoupon());
+    if (prevState && prevState.screen === 'pay' && this.state.screen !== 'pay' && this._pricePending) this.priceChanged(); // ราคาใหม่ที่รอไว้ตอนอยู่หน้าชำระเงิน
     // จำขั้นไกลสุดที่ลูกค้าเคยไปถึง (แถบ step แตะไปกลับได้ถึงขั้นนี้)
     const si = ['order', 'delivery', 'review', 'pay'].indexOf(this.state.screen) + 1;
     if (si > (this.state.stepMax || 0)) this.setState({ stepMax: si });
@@ -1318,7 +1372,7 @@ class App extends React.Component {
   }
   componentWillUnmount(){
     clearInterval(this.clockTimer); clearInterval(this.trackTimer);
-    clearTimeout(this.toastTimer); clearTimeout(this._revTimer); clearTimeout(this._distTimer); clearInterval(this._shopTimer);
+    clearTimeout(this.toastTimer); clearTimeout(this._revTimer); clearTimeout(this._distTimer); clearInterval(this._shopTimer); clearInterval(this._priceTimer);
     if (this._winScrollChat) window.removeEventListener('scroll', this._winScrollChat);
     if (this._map) { this._map.remove(); this._map = null; this._lockPin = null; }
   }
@@ -2343,7 +2397,7 @@ class App extends React.Component {
   expressSaveMin(){
     const s = this.state;
     // ส่วนต่าง ปกติ − ด่วน ตามตารางใหม่ (2026-12-17) = 15 นาที/รอบ + 30 · จำกัดไม่เกิน 3 รอบตามเกณฑ์เดิม → 45 / 60 / 75 นาที
-    return Math.min(3, this.stdBlocks()) * 15 + 30;
+    return PRICES ? PRICES.expressSave(this.stdBlocks(), PV) : Math.min(3, this.stdBlocks()) * 15 + 30; // ตามนาทีที่เจ้าของตั้ง (ปกติ − ด่วน)
   }
 
   // วิธีรับของตอนไรเดอร์ไปถึง (ตัวเลือกเสริม ไม่บังคับ — 2026-09-08 ทั้ง Standard+Pro แบบจัดส่ง): 'hand' = รับกับมือ · 'drop' = วางไว้จุดวางของ · '' = ไม่ได้ระบุ
@@ -2389,6 +2443,8 @@ class App extends React.Component {
   proCheck(base = 0, skipA4 = false){
     const s = this._ov || this.state;
     if (s.tier !== 'pro') return null;
+    // เจ้าของซ่อนประเภทนี้ในหลังบ้าน (ปิดรับชั่วคราว) — ร่างเก่า/ไฟล์ที่เลือกไว้ก่อนซ่อนห้ามไปต่อ
+    if (proHidden(s.proType)) return '⛔ ' + ((PRO_TYPES.find(t => t.k === s.proType) || {}).label || 'งานประเภทนี้') + ' ปิดรับชั่วคราว — เลือกประเภทงานอื่นนะครับ';
     // เพลทต้องเลือกประเภทบอร์ดก่อน (นโยบาย 2026-09-09)
     if (s.tier === 'pro' && s.proType === 'plate' && !s.proBoard)
       return '🪧 เลือกประเภทบอร์ดก่อนนะครับ — ฟิวเจอร์บอร์ด หรือ โฟมบอร์ด (ไม่บวกราคาเพิ่ม)';
@@ -2665,13 +2721,19 @@ class App extends React.Component {
   stdBlocks(){
     const s = this.state;
     const tp = (s.files || []).reduce((a, f) => a + (f.pages || 1) * this.fileOpt(f).copies, 0);
-    return Math.max(1, Math.ceil(tp / 150));
+    return Math.max(1, Math.ceil(tp / (PV ? PV['st.blk'] : 150))); // หน้าต่อรอบแก้ได้ในหลังบ้าน (prices.js st.blk)
   }
   // มีไฟล์ไหนเข้าเล่มไหม (เฉพาะแบบเข้าเล่มใน STD_BINDS — เย็บมุมฟรีไม่นับ)
   stdHasBook(){
     return (this.state.files || []).some(f => STD_BINDS.some(b => b.k === this.fileOpt(f).bind));
   }
+  // เวลาผลิตที่บอกลูกค้า = เวลาตามสูตร + บวก/ลดชั่วคราวที่เจ้าของเปิดในหลังบ้าน (มีผลทันที — admin.html dueInfo ใช้ช่วงเดียวกันตามเวลาที่สั่ง)
   etaMinutes(){
+    const s = this._ov || this.state, base = this.etaCore();
+    if (!PRICES) return base;
+    return Math.max(0, base + PRICES.tempAt(Date.now(), s.tier === 'pro' ? 'pro' : 'std'));
+  }
+  etaCore(){
     const s = this._ov || this.state;
     if (s.tier !== 'pro') {
       // งาน Standard (ตารางเจ้าของ 2026-12-17): นับทุก 150 หน้า (ทุกไฟล์ × จำนวนชุด) เป็น 1 รอบ
@@ -2680,7 +2742,7 @@ class App extends React.Component {
       return stdEtaMin(this.stdBlocks(), this.isExpress(), this.stdHasBook());
     }
     // Pro หลายไฟล์: เวลาผลิตรวมของทุกไฟล์ (แต่ละไฟล์คิดตามประเภท/สเปกของตัวเอง)
-    if (!this._ov && this.proMulti()) return s.files.reduce((a, f, i) => a + this.withProFiles(this.proSpecOf(i), [f], () => this.etaMinutes()), 0);
+    if (!this._ov && this.proMulti()) return s.files.reduce((a, f, i) => a + this.withProFiles(this.proSpecOf(i), [f], () => this.etaCore()), 0);
     // งาน Pro (เจ้าของปรับ 2026-09-15): เวลาผลิต "ต่อแผ่น/ต่อหน่วย" × จำนวนหน่วยจริง + เคลือบ +15 นาที
     const m = CONFIG.etaProMin || {};
     const cp = Math.max(1, s.copies || 1);
@@ -3998,9 +4060,7 @@ class App extends React.Component {
       typeOpts: PRINT_TYPES.map(t => ({
         icon: t.icon, label: t.label,
         // คำกำกับขาวดำสลับตามช่วงเวลา (เจ้าของสั่ง 2026-09-17): กลางวันขั้น 75/150 · กลางคืน (22:00-06:00) ขั้น 100/200 — ต้องตรงกับ bwSheetRate เสมอ
-        desc: t.k === 'bw' ? (this.isNight()
-          ? 'หน้าละ ฿1 · เกิน 100 หน้า 75 สต. · เกิน 200 หน้า 50 สต.'
-          : 'หน้าละ ฿1 · เกิน 75 หน้า 75 สต. · เกิน 150 หน้า 50 สต.') : t.desc,
+        desc: t.k === 'bw' ? bwDescText(this.isNight()) : t.desc, // ขั้นเรทตามค่าที่เจ้าของตั้ง (prices.js)
         on: s.ptype === t.k,
         // พิมพ์ผสมใช้กับ "รวมหน้า/แผ่น" ไม่ได้ (หน้าสีกับขาวดำจะปนแผ่นเดียวกัน) — เลือกปุ๊บล็อก nup กลับเป็น 1 หน้า/แผ่นทันที
         pick: () => this.setState({ ptype: t.k, paper: SIZE_BY_TYPE[t.k][0], ...(t.k === 'mix' ? { nup: 1 } : {}) })
@@ -4025,7 +4085,7 @@ class App extends React.Component {
       rainMode: s.shopRain === true, // โหมดฝนตก — ทุกงานแบบจัดส่งบังคับรถยนต์
       pickStandard: () => (s.shopOpen === false && !OA_MODE) ? this.showToast(STD_CLOSED_MSG) : this.setState({ tier: 'standard', paper: SIZE_BY_TYPE[s.ptype][0], recvSel: false }, () => this.remeasureOrigin()), // สลับประเภทงาน = ต้นทางค่าส่งเปลี่ยน — วัดระยะใหม่ถ้าปักหมุดค้างไว้ · การรับงานให้เลือกใหม่ (ขั้น 1 หน้าจุดส่ง)
       pickPro: () => OA_MODE ? this.showToast('ออเดอร์ LINE OA บันทึกได้เฉพาะงาน Standard ครับ') : s.shopProOpen === false ? this.showToast(PRO_CLOSED_MSG) : this.setState({ tier: 'pro', sides: (s.proType === 'poster' || s.proType === 'portfolio' || s.proType === 'namecard' || s.proType === 'foldbook') ? s.sides : 1, copies: s.proType === 'sticker' ? 1 : s.copies, recvSel: false }, () => this.remeasureOrigin()), // ประเภทที่พิมพ์หน้าเดียว ห้ามติดค่าหน้า-หลังค้างจาก Standard · สติ๊กเกอร์ล็อก 1 ชุดเสมอ (จำนวนชิ้นรายไฟล์คือตัวกำหนด)
-      proTypeOpts: PRO_TYPES.map(t => ({
+      proTypeOpts: PRO_TYPES.filter(t => !proHidden(t.k)).map(t => ({ // ประเภทที่เจ้าของซ่อนไม่ขึ้นให้เลือก
         k: t.k, on: s.proType === t.k, // การ์ดกริด 2 คอลัมน์ใช้ on จัดสไตล์เอง (2026-09-11 เลิกใช้สไตล์ seg)
         ...this.seg(t.label, s.proType === t.k,
           () => this.setState(st => ({ proType: t.k, proSize: (t.sizes || [''])[0], proQty: (t.qty || [100])[0], sides: t.k === 'foldbook' ? 2 : 1,
@@ -4217,9 +4277,9 @@ class App extends React.Component {
         : s.ptype === 'bw'
         ? 'เรทตอนนี้ ' + (c.rate < 1 ? Math.round(c.rate * 100) + ' สต.' : '฿' + (Math.round(c.rate * 1000) / 1000)) + '/หน้าที่พิมพ์' + (c.sheets > 0 ? ' (รวม ' + c.sheets + ' หน้าพิมพ์ — ยิ่งเยอะยิ่งถูก)' : ' — ยิ่งเยอะยิ่งถูก') + (c.slideSheets > 0 ? ' · หน้าพื้นสีเต็ม ฿' + SLIDE_PRICE + '/หน้า' : '')
         : s.ptype === 'color'
-        ? (this.sidesMix().all2 ? 'เรทหน้า-หลัง สีน้อยแผ่นละ ฿7 · สีเยอะแผ่นละ ฿10 (แผ่นละ 2 หน้า) — ระบบสแกนไฟล์ให้อัตโนมัติ' : 'เรท สีน้อย ฿' + (CONFIG.colorLightPrice ?? 5) + ' · สีเยอะ ฿' + (CONFIG.colorHeavyPrice ?? 7) + ' /หน้า' + (this.sidesMix().mixed ? ' · ไฟล์หน้า-หลัง สีน้อยแผ่นละ ฿7 · สีเยอะแผ่นละ ฿10' : '') + ' — ระบบสแกนไฟล์ให้อัตโนมัติ') + (s.files.some(f => this.fileOpt(f).media === 'photo') ? ' · กระดาษโฟโต้ ฿' + PHOTO_PRICE + '/หน้า' : '')
+        ? (this.sidesMix().all2 ? 'เรทหน้า-หลัง สีน้อยแผ่นละ ฿' + duplexL() + ' · สีเยอะแผ่นละ ฿' + duplexH() + ' (แผ่นละ 2 หน้า) — ระบบสแกนไฟล์ให้อัตโนมัติ' : 'เรท สีน้อย ฿' + (CONFIG.colorLightPrice ?? 5) + ' · สีเยอะ ฿' + (CONFIG.colorHeavyPrice ?? 7) + ' /หน้า' + (this.sidesMix().mixed ? ' · ไฟล์หน้า-หลัง สีน้อยแผ่นละ ฿' + duplexL() + ' · สีเยอะแผ่นละ ฿' + duplexH() : '') + ' — ระบบสแกนไฟล์ให้อัตโนมัติ') + (s.files.some(f => this.fileOpt(f).media === 'photo') ? ' · กระดาษโฟโต้ ฿' + PHOTO_PRICE + '/หน้า' : '')
         : s.ptype === 'mix'
-        ? ('หน้าสี: ' + (this.sidesMix().all2 ? 'สีน้อยแผ่นละ ฿7 · สีเยอะแผ่นละ ฿10 (หน้า-หลัง)' : 'สีน้อย ฿' + (CONFIG.colorLightPrice ?? 5) + ' · สีเยอะ ฿' + (CONFIG.colorHeavyPrice ?? 7) + ' /หน้า' + (this.sidesMix().mixed ? ' (ไฟล์หน้า-หลัง แผ่นละ ฿7/฿10)' : '')) + ' — หน้าขาวดำเข้าขั้นเรทตามปริมาณ (ตอนนี้ ฿' + (c.rate < 1 ? Math.round(c.rate * 100) + ' สต.' : Math.round(c.rate * 1000) / 1000) + '/หน้า)')
+        ? ('หน้าสี: ' + (this.sidesMix().all2 ? 'สีน้อยแผ่นละ ฿' + duplexL() + ' · สีเยอะแผ่นละ ฿' + duplexH() + ' (หน้า-หลัง)' : 'สีน้อย ฿' + (CONFIG.colorLightPrice ?? 5) + ' · สีเยอะ ฿' + (CONFIG.colorHeavyPrice ?? 7) + ' /หน้า' + (this.sidesMix().mixed ? ' (ไฟล์หน้า-หลัง แผ่นละ ฿' + duplexL() + '/฿' + duplexH() + ')' : '')) + ' — หน้าขาวดำเข้าขั้นเรทตามปริมาณ (ตอนนี้ ฿' + (c.rate < 1 ? Math.round(c.rate * 100) + ' สต.' : Math.round(c.rate * 1000) / 1000) + '/หน้า)')
         : 'เรท ฿' + c.rate + '/' + (s.ptype === 'poster' ? 'แผ่น' : 'หน้า'),
       colorNote: s.tier === 'pro' ? ''
         : (s.ptype === 'color' || s.ptype === 'mix')
@@ -5301,7 +5361,7 @@ class App extends React.Component {
                     <h1 style={css("margin:20px 0 0;font-size:46px;line-height:1.22;font-weight:800;letter-spacing:-.3px")}>ส่งไฟล์ตอนนี้<br/><span style={css("color:var(--accBright)")}>เอกสารถึงมือ</span> ทุกที่รอบ มข.</h1>
                     <p style={css("margin:16px 0 0;font-size:17px;line-height:1.7;color:rgba(255,255,255,.86);max-width:620px")}>อัปโหลดไฟล์ PDF ระบบนับหน้าและคิดราคาให้อัตโนมัติ ชำระผ่านพร้อมเพย์<br/>แล้วรอรับงานถึงหน้าหอพัก หรือมารับเองที่ร้านได้ฟรี</p>
                     <div style={css("margin-top:20px;display:flex;gap:10px;flex-wrap:wrap")}>
-                      {[['ขาวดำ', '฿1 / หน้า'], ['พิมพ์สี', '฿5–7 / หน้า'], ['ค่าส่งเริ่มต้น', '฿' + v.deliveryBase]].map(([a, b]) => (
+                      {[['ขาวดำ', '฿' + bwSheetRate(1, 1, false) + ' / หน้า'], ['พิมพ์สี', colorRangeText('–') + ' / หน้า'], ['ค่าส่งเริ่มต้น', '฿' + v.deliveryBase]].map(([a, b]) => (
                         <div key={a} style={css("background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:9px 15px")}>
                           <div style={css("font-size:12px;color:rgba(255,255,255,.72)")}>{a}</div>
                           <div style={css("font-family:'IBM Plex Mono',monospace;font-size:17px;font-weight:700")}>{b}</div>
@@ -5416,7 +5476,7 @@ class App extends React.Component {
             )}
             {!v.desk && <div style={css("padding:20px 20px 0")}>
               <div style={css("font-size:23px;font-weight:700;line-height:1.35;text-wrap:pretty")}>ส่งไฟล์ตอนนี้<br/>เอกสารถึงมือ ทุกที่รอบ มข.</div>
-              <div style={css("margin-top:6px;font-size:13px;color:var(--sub)")}>พิมพ์ขาวดำ 1 บาท · พิมพ์สี 5 บาท · ส่งเริ่มต้น {v.deliveryBase} บาท</div>
+              <div style={css("margin-top:6px;font-size:13px;color:var(--sub)")}>พิมพ์ขาวดำ {bwSheetRate(1, 1, false)} บาท · พิมพ์สี {CONFIG.colorLightPrice} บาท · ส่งเริ่มต้น {v.deliveryBase} บาท</div>
               <div onClick={v.startOrder} style={css("margin-top:16px;border:2px dashed var(--line);border-radius:16px;background:var(--card);padding:22px 16px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;box-shadow:var(--shadow)")}>
                 <div style={css("width:56px;height:56px;border-radius:14px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden")}><img src="assets/logo-icon-blue.png" alt="MORE PRINT" style={css("width:46px;height:auto;display:block")}/></div>
                 <div style={css("font-weight:600;font-size:14px;color:var(--acc)")}>แตะเพื่ออัปโหลดไฟล์</div>

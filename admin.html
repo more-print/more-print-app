@@ -32,10 +32,123 @@
   img{max-width:100%}
   .mp-kpis{grid-template-columns:repeat(2,minmax(0,1fr))} @media(min-width:700px){ .mp-kpis{grid-template-columns:repeat(3,minmax(0,1fr))} } /* การ์ดตัวเลขหลักแท็บยอดขาย: มือถือ 2 คอลัมน์ · จอกว้าง 3 คอลัมน์ ไม่เหลือใบโดด */
   /* พิมพ์ใบเสร็จที่ร้านออกเอง (ReceiptTool 2026-10-19): สั่งพิมพ์แล้วเห็นเฉพาะใบเสร็จ */
+  /* ── แท็บ 🛠 แก้ไขงานปริ้น (2026-12-18) — คลาส pe-* · คอม ≥1000px = 2 คอลัมน์ (เนื้อหา + กล่องลองคิด/ชั่วคราว) · มือถือ = คอลัมน์เดียว ── */
+  .mp-content.mp-wide{max-width:1180px !important}
+  .pe{padding:16px 16px 0;display:flex;flex-direction:column;gap:14px;container-type:inline-size;container-name:pe}
+  .pe-sub{color:var(--sub);font-size:12px}
+  .pe-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow);min-width:0}
+  .pe-how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  .pe-how>div{background:var(--accSoft);border-radius:12px;padding:8px 9px;display:flex;gap:7px;align-items:center;font-size:11.5px;line-height:1.35}
+  .pe-how small{display:none;color:var(--sub);font-size:11.5px;font-weight:400;margin-top:2px}
+  .pe-num{flex:none;width:24px;height:24px;border-radius:50%;background:var(--acc);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:12.5px}
+  .pe-num.y{background:var(--yellow);color:var(--navy)}
+  .pe-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+  .pe-side{display:flex;flex-direction:column;gap:14px;min-width:0}
+  .pe-sec{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:6px 0 8px}
+  .pe-pill{display:inline-flex;align-items:center;padding:2px 9px;border-radius:99px;font-size:10.5px;font-weight:700;white-space:nowrap}
+  .pe-pill.std{background:#e7f5ff;color:#1864ab}.pe-pill.pro{background:var(--navy);color:var(--yellow)}
+  .pe-pill.draft{background:var(--yellow);color:var(--navy)}.pe-pill.off{background:#f1f3f5;color:#868e96}
+  .pe-row{display:flex;align-items:center;gap:11px;padding:11px 0;border-top:1px solid var(--line)}
+  .pe-sec + .pe-row{border-top:none}
+  .pe-ic{flex:none;width:40px;height:40px;border-radius:12px;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:20px}
+  .pe-meta{display:flex;flex-wrap:wrap;gap:1px 14px;font-size:12px;color:var(--sub);margin-top:3px;line-height:1.45}
+  .pe-meta b{color:var(--ink);font-weight:700}
+  .pe-sw{width:42px;height:24px;border-radius:99px;background:#2f9e44;position:relative;cursor:pointer;margin:0 auto}
+  .pe-sw::after{content:"";position:absolute;right:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:all .15s}
+  .pe-sw.off{background:#ced4da}.pe-sw.off::after{right:21px}
+  .pe-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:42px;padding:0 15px;border-radius:11px;font-weight:700;font-size:13.5px;border:1px solid var(--line);background:#fff;color:var(--ink);white-space:nowrap;font-family:inherit;cursor:pointer;box-sizing:border-box}
+  .pe-btn.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+  .pe-btn.ghost{border:1.5px solid var(--acc);color:var(--acc);background:#fff}
+  .pe-btn.sm{height:34px;font-size:12.5px;padding:0 11px;border-radius:9px}
+  .pe-btn.big{height:48px;font-size:14.5px;padding:0 18px;border-radius:12px}
+  .pe-btn.y{background:var(--yellow);color:var(--navy);border-color:var(--yellow)}
+  .pe-btn:disabled{background:#c9d3e6 !important;border-color:#c9d3e6 !important;color:#fff !important;cursor:not-allowed}
+  .pe-chip{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:38px;padding:0 13px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:13px;font-family:inherit;color:var(--ink);cursor:pointer;flex:1}
+  .pe-chip.sm{height:32px;font-size:12px;padding:0 9px;flex:none}
+  .pe-chip.on{border-color:var(--acc);background:var(--accSoft);color:var(--acc)}
+  .pe-chip.hot{border-color:#d9480f;color:#d9480f;background:#fff4e6}
+  .pe-chip:disabled{opacity:.45;cursor:not-allowed}
+  .pe-tiers{display:flex;gap:8px}
+  .pe-link{background:none;border:none;padding:0;color:var(--acc);font-weight:700;font-family:inherit;font-size:inherit;cursor:pointer}
+  .pe-crumb{font-size:12.5px;color:var(--sub)}.pe-crumb b{color:var(--ink)}
+  .pe-h2{font-size:18px;font-weight:700;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .pe-hint{background:var(--warnBg);color:var(--warnInk);border-radius:11px;padding:9px 12px;font-size:12.5px;line-height:1.55;margin:10px 0 12px}
+  .pe-steps{display:flex;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 18px}
+  .pe-stp{display:flex;align-items:center;gap:9px;flex:none}
+  .pe-stp .c{width:30px;height:30px;border-radius:50%;border:2px solid #c9d3e6;color:#9aa6c2;display:flex;align-items:center;justify-content:center;font-weight:700}
+  .pe-stp .t{font-size:13.5px;color:#9aa6c2;font-weight:700;line-height:1.2}.pe-stp .t small{display:block;font-weight:400;font-size:11px}
+  .pe-stp.done .c{background:#2f9e44;border-color:#2f9e44;color:#fff}.pe-stp.done .t{color:var(--ink)}
+  .pe-stp.on .c{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 0 0 5px var(--accSoft)}.pe-stp.on .t{color:var(--acc)}
+  .pe-ln{flex:1;height:2px;background:#e1e6f0;margin:0 12px}.pe-ln.done{background:#2f9e44}
+  .pe-msteps{display:flex;gap:5px}.pe-msteps>div{flex:1;height:5px;border-radius:9px;background:#e1e6f0}
+  .pe-msteps>.done{background:#2f9e44}.pe-msteps>.on{background:var(--acc)}
+  .pe-fh{display:grid;grid-template-columns:minmax(0,1fr) 96px 140px;gap:10px;font-size:11.5px;color:var(--sub);font-weight:700;padding:2px 0 4px}
+  .pe-f{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:5px 8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+  .pe-fl{font-weight:700;font-size:13.5px;line-height:1.35}.pe-per{font-weight:400;color:var(--sub);font-size:11.5px}
+  .pe-old{display:inline-block;min-width:58px;padding:8px 8px;border-radius:10px;background:var(--soft);color:#8a8a80;text-align:right;font-weight:700;font-size:13.5px;box-sizing:border-box;white-space:nowrap}
+  .pe-old.sm{min-width:0;padding:4px 9px;font-size:13px}
+  .pe-inp{display:inline-flex;align-items:center;gap:4px;width:118px;height:42px;border:1.5px solid #cdd5e4;border-radius:10px;padding:0 9px;background:#fff;box-sizing:border-box}
+  .pe-inp input{width:100%;min-width:0;border:none;outline:none;background:transparent;font-family:inherit;font-weight:700;font-size:16px;color:var(--ink);padding:0}
+  .pe-inp i{font-style:normal;color:var(--sub);font-weight:400;font-size:11.5px;flex:none}
+  .pe-inp.sm{width:100%;height:38px}
+  .pe-inp.ch{border-color:#f2c200;background:#fffbe6}.pe-inp.bad{border-color:#e03131;background:#fff5f5}
+  .pe-inp:focus-within{box-shadow:0 0 0 3px var(--accSoft)}
+  .pe-fd{grid-column:1/-1;text-align:right;font-size:12px;line-height:1.5}
+  .pe-dl{font-size:12px;font-weight:700}.pe-dl.up{color:#d9480f}.pe-dl.dn{color:#1971c2}
+  .pe-bad{color:#e03131;font-weight:700;font-size:12px}
+  .pe-big{margin-top:5px;text-align:left;background:#fff5f5;border:1.5px solid #ffc9c9;border-radius:10px;padding:8px 10px;color:#c92a2a;font-weight:700}
+  .pe-okchk{display:flex;align-items:center;gap:7px;margin-top:6px;color:var(--ink);cursor:pointer}
+  .pe-okchk input{width:18px;height:18px;margin:0}
+  .pe-tools{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+  .pe-lbl{font-size:12px;color:var(--sub);font-weight:700;margin-bottom:5px}
+  .pe-sin{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .pe-seg{display:flex;background:var(--soft);border-radius:10px;padding:3px;gap:3px;flex-wrap:wrap}
+  .pe-seg button{flex:1;min-width:44px;border:none;background:none;padding:7px 4px;border-radius:8px;font-family:inherit;font-size:12px;font-weight:700;color:var(--sub);cursor:pointer}
+  .pe-seg button.on{background:#fff;color:var(--acc);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+  .pe-res{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+  .pe-tot{font-size:28px;font-weight:700;color:var(--acc);line-height:1.15}
+  .pe-cust{border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:11px}
+  .pe-cchip{display:inline-block;border:1.5px solid var(--line);background:#fff;border-radius:9px;padding:5px 9px;font-size:12px;font-weight:700}
+  .pe-nav{position:sticky;bottom:0;z-index:8;display:flex;align-items:center;gap:8px;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px;margin:0 -16px}
+  .pe-drow{display:flex;flex-direction:column;gap:5px;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+  .pe-dj{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;font-size:13px}.pe-dj span{color:var(--sub);font-size:12.5px}
+  .pe-dv{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+  .pe-arrow{color:var(--sub)}
+  .pe-newv{display:inline-block;padding:4px 10px;border-radius:8px;background:#fffbe6;border:1px solid #f2c200;font-weight:700;font-size:13px}
+  .pe-notes{margin-top:14px;background:var(--soft);border-radius:12px;padding:11px 13px;font-size:12.5px;line-height:1.75}
+  .pe-agree{display:flex;align-items:center;gap:10px;margin-top:14px;border:1.5px solid var(--line);border-radius:12px;padding:12px 13px;font-weight:700;cursor:pointer;background:#fff}
+  .pe-agree.on{background:#ebfbee;border-color:#8ce99a}
+  .pe-agree input{width:20px;height:20px;margin:0;flex:none}
+  .pe-hrow{display:flex;gap:9px;padding:8px 0;border-top:1px solid var(--line);font-size:12.5px;align-items:flex-start}
+  .pe-hd{color:var(--sub);width:92px;flex:none}
+  .pe-tempc{display:flex;align-items:center;gap:10px;padding:10px 12px;border:2px solid #ffd8a8;background:#fffaf2;cursor:pointer}
+  .pe-temp{border:2px solid #ffd8a8;background:#fffaf2}
+  .pe-active{margin-top:12px;background:#fff4e6;border:1.5px solid #ffc078;border-radius:11px;padding:10px 12px;font-size:12.5px;color:#a3410b}
+  .pe-sel{width:100%;height:42px;border:1.5px solid #cdd5e4;border-radius:10px;padding:0 10px;background:#fff;font-family:inherit;font-weight:700;font-size:15px;color:var(--ink)}
+  .pe-bar{position:sticky;bottom:0;z-index:8;background:var(--navy);color:#fff;padding:11px 16px;display:flex;align-items:center;gap:10px;margin:4px -16px 0}
+  .pe-dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--yellow)}
+  .pe-pc{display:none !important}
+  /* สลับเลย์เอาต์ตาม "ความกว้างของพื้นที่เนื้อหา" (container query) ไม่ใช่ความกว้างจอ — เบราว์เซอร์เก่าไม่รองรับ = ได้แบบมือถือ ใช้งานได้ครบ */
+  .pe-tierhide{display:none}
+  @container pe (min-width: 700px){ .pe-tierhide{display:block} }
+  @container pe (min-width: 700px){
+    .pe-how{gap:10px}.pe-how>div{padding:11px 13px;font-size:13px;align-items:flex-start}.pe-how small{display:block}
+    .pe-mob{display:none !important}
+    .pe-pc{display:revert !important}
+    .pe-steps.pe-pc{display:flex !important}
+    .pe-fh.pe-pc{display:grid !important}
+    .pe-btn.pe-pc{display:inline-flex !important}
+    .pe-f{grid-template-columns:minmax(0,1fr) 96px 140px;gap:5px 10px}
+    .pe-inp{width:140px}
+    .pe-old{min-width:96px}
+    .pe-drow{flex-direction:row;align-items:center;justify-content:space-between}
+  }
+  @container pe (min-width: 900px){ .pe-grid{grid-template-columns:minmax(0,1fr) 340px} }
   @media print{ body *{visibility:hidden !important} #mpRcSheet,#mpRcSheet *{visibility:visible !important} #mpRcSheet{position:fixed !important;left:0 !important;top:0 !important;width:100% !important;margin:0 !important;box-shadow:none !important;border-radius:0 !important} }
   @page{ size:A4; margin:12mm }
 </style>
 <script src="./config.js"></script>
+<script src="./prices.js?v=20261218a"></script><!-- ราคา/เวลาผลิตกลาง (window.MPP) ใช้ร่วมกับ index.html — แท็บ 🛠 แก้ไขงานปริ้น -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
 <script crossorigin src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
@@ -50,6 +163,11 @@ const DB = (CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY && window.supabase)
   ? window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY, { auth: { storageKey: 'mp-admin' } }) : null;
 
 const STEPS = ['รับออเดอร์', 'กำลังพิมพ์', 'กำลังจัดส่ง', 'ส่งแล้ว'];
+// ราคา/เวลาผลิตที่เจ้าของแก้เอง (prices.js · แท็บ 🛠 แก้ไขงานปริ้น) — AdminApp โหลดค่าที่เผยแพร่ทุก 60 วิ · PRICE_LOG = ประวัติเผยแพร่ (เรียงเก่า→ใหม่)
+const PRICES = window.MPP || null;
+let PRICE_LOG = [];
+// ค่างานด่วนของออเดอร์ = ค่าที่ใช้อยู่ตอนลูกค้าสั่ง (ไล่ประวัติเผยแพร่) — ใช้แตกค่าส่งกับค่าด่วนออกจาก delivery_cost
+const expressFeeOf = (o) => { let fee = EXPRESS_FEE; if (!PRICES) return fee; const t = new Date(o && o.created_at).getTime(); PRICE_LOG.forEach(r => { if (new Date(r.at).getTime() <= t) fee = PRICES.full(((r.data || {}).set) || {})['fee.exp']; }); return fee; };
 const EXPRESS_FEE = 20; // ค่างานด่วน — ต้องตรงกับ CONFIG.expressFee ใน index.html (ฐานข้อมูลบวกรวมใน delivery_cost มา — จอแอดมินแตกให้เห็นแยก 2026-09-17)
 // มารับเองที่ร้าน: ขั้น 3 เปลี่ยนเป็น รอลูกค้ามารับ (เจ้าของสั่ง 2026-09-17 — ขั้นอื่นคงเดิม)
 const stepsOf = (o) => o && o.pickup ? ['รับออเดอร์', 'กำลังพิมพ์', 'พิมพ์เสร็จสิ้น รอลูกค้ามารับงาน', 'ส่งแล้ว'] : STEPS;
@@ -417,6 +535,7 @@ const FI = {
   repeat: (z) => fi(<React.Fragment><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></React.Fragment>, z),
   moon: (z) => fi(<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>, z),
   zap: (z) => fi(<polygon points="13 2 3 14 12 14 11 22 21 10 13 2"/>, z),
+  tool: (z) => fi(<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>, z),
   drop: (z) => fi(<path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>, z),
   search: (z) => fi(<React.Fragment><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></React.Fragment>, z),
   award: (z) => fi(<React.Fragment><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></React.Fragment>, z),
@@ -1821,9 +1940,9 @@ const DUE_TRAVEL = { bike: 25, car: 45, pickup: 15 };
 const duePages = (o) => { const fs = o.files || []; return fs.length ? fs.reduce((a, f) => a + (f.pages || 1) * Math.max(1, f.copies || o.copies || 1), 0) : Math.max(1, o.copies || 1); };
 // สลิปที่ลูกค้ากด "ใช้รูปนี้" ทั้งที่ระบบไม่พบ QR (index.html ตั้งชื่อไฟล์ slip-noqr.*) — ทีมต้องตรวจยอดเอง (เจ้าของสั่ง 2026-12-17)
 const slipNoQr = (p) => /slip-noqr\./.test(String(p || ''));
-const prodBlocks = (o) => Math.max(1, Math.ceil(duePages(o) / 150));
+const prodBlocks = (o) => Math.max(1, Math.ceil(duePages(o) / (PRICES ? PRICES.get('st.blk') : 150))); // หน้าต่อรอบตามที่เจ้าของตั้ง (prices.js)
 const dueBook = (o) => { const fs = o.files || []; return (fs.length ? fs.map(f => f.bind || o.bind) : [o.bind]).some(b => b && b !== 'none' && b !== 'corner'); };
-const stdOwnMin = (o) => { const n = prodBlocks(o); return (o.express ? n * 45 : n * 60 + 30) + (dueBook(o) ? 30 : 0); };
+const stdOwnMin = (o) => { const n = prodBlocks(o); if (PRICES) return PRICES.stdEta(n, !!o.express, dueBook(o)); return (o.express ? n * 45 : n * 60 + 30) + (dueBook(o) ? 30 : 0); }; // = stdEtaMin หน้าลูกค้า (สูตรกลางใน prices.js)
 // times[i] เก็บแค่ HH:MM → เวลาจริง (นับไปข้างหน้าจากตอนสั่ง ข้ามเที่ยงคืนได้ สมมติไม่เกิน 24 ชม. แบบเดียวกับ leadMinutes)
 function stampAt(o, i){
   const t = (o.times || [])[i];
@@ -1858,7 +1977,7 @@ function proKindOfLabel(label){
   return { k: '' };
 }
 function proUnitMinutes(label, kindHint, pages, cp, sheets){
-  const m = ETA_PRO_MIN, kd = proKindOfLabel(label), k = kindHint || kd.k;
+  const m = PRICES ? PRICES.etaPro() : ETA_PRO_MIN, kd = proKindOfLabel(label), k = kindHint || kd.k; // นาทีตามที่เจ้าของตั้ง (prices.js)
   const lam = String(label || '').split(' · ').some(x => /เคลือบ/.test(x) && !/ไม่เคลือบ/.test(x)) ? m.lamExtra : 0;
   let per = 90, units = Math.max(1, pages) * cp;
   if (k === 'plate') per = (m.plate[kd.size] ?? 60);
@@ -1914,14 +2033,14 @@ function proStartAt(created){
 function dueInfo(o, idx){
   if (o.status === 0 || o.source === 'line') return null; // ออเดอร์ LINE OA บันทึกหลังส่งเสร็จ — ไม่มีกำหนดเวลา
   if (o.ptype === 'pro') {
-    const st = proStartAt(o.created_at), own = proEtaMinutes(o);
+    const st = proStartAt(o.created_at), own = Math.max(0, proEtaMinutes(o) + (PRICES ? PRICES.tempAt(new Date(o.created_at).getTime(), 'pro') : 0)); // + บวก/ลดชั่วคราวที่เปิดอยู่ตอนลูกค้าสั่ง (เหมือนหน้าลูกค้า)
     const pk = isPickup(o), car = String(o.addr || '').indexOf('🚗') === 0;
     const travel = pk ? DUE_TRAVEL.pickup : car ? DUE_TRAVEL.car : DUE_TRAVEL.bike;
     return { due: proWorkEnd(st.t, own) + travel * 60000, own, queue: 0, travel, pk, car, pages: duePages(o), pro: true, deferred: st.deferred, start: st.t }; // ผลิตเกินเวลาปิด = นับต่อวันทำงานถัดไป
   }
   // เริ่มนับตอนออเดอร์ถึงร้าน (created_at) — ไม่ใช่ตอนลูกค้ากดยืนยัน: ถ้าเน็ตลูกค้าสะดุดจนส่งช้า ทีมไม่ควรเสียเวลาส่วนนั้น
   const start = new Date(o.created_at); start.setSeconds(0, 0);
-  const own = stdOwnMin(o);
+  const own = Math.max(0, stdOwnMin(o) + (PRICES ? PRICES.tempAt(new Date(o.created_at).getTime(), 'std') : 0)); // + บวก/ลดชั่วคราวตอนลูกค้าสั่ง (คิวของใบอื่นไม่บวก = SQL get_queue_load2)
   let queue = 0;
   if (!o.express) {
     const T = new Date(o.created_at).getTime();
@@ -2067,7 +2186,7 @@ function OrderDashboard({ rows, loading, loadedAt, onReload }){
     // องค์ประกอบรายได้ (ค่าส่งในฐานข้อมูลรวมค่างานด่วนไว้ — แตกออกมาให้เห็นแยก)
     const comp = { print: 0, bind: 0, ship: 0, express: 0, night: 0 };
     cur.valid.forEach(o => {
-      const ex = o.express ? EXPRESS_FEE : 0;
+      const ex = o.express ? expressFeeOf(o) : 0;
       comp.print += Number(o.print_cost) || 0; comp.bind += Number(o.bind_cost) || 0;
       comp.express += ex; comp.ship += Math.max(0, (Number(o.delivery_cost) || 0) - ex); comp.night += Number(o.night_fee) || 0;
     });
@@ -2709,6 +2828,420 @@ function OverviewDashboard({ rows, loading, loadedAt, onReload, onOpen }){
     </React.Fragment>
   );
 }
+// ── แท็บ 🛠 แก้ไขงานปริ้น (เจ้าของสั่ง 2026-12-18) ──
+// เจ้าของแก้ราคา/เวลาผลิตงานที่มีอยู่ + ซ่อนประเภทงาน Pro + บวก/ลดเวลาผลิตชั่วคราว ได้เองโดยไม่ต้องแก้โค้ด
+//   รายการช่อง/ค่าเริ่มต้น/ตัวตรวจ/สูตรตัวอย่าง อยู่ใน prices.js จุดเดียว (หน้าลูกค้าใช้ไฟล์เดียวกัน)
+//   ร่างที่ยังไม่ขึ้นเว็บ = ตาราง price_draft (คอม↔มือถือเห็นร่างเดียวกัน) + สำรอง localStorage
+//   เผยแพร่ = RPC publish_price_config (เก็บของเก่าใน price_config_log → ย้อนกลับได้) · ชั่วคราว = RPC set_price_temp (นับเวลาเซิร์ฟเวอร์ มีผลทันที)
+//   หน้าลูกค้าเช็คราคาใหม่ทุก 60 วิ — ลูกค้าที่อยู่หน้าชำระเงินจะได้ราคาใหม่หลังออกจากหน้านั้น (ยอดโอน = ยอดออเดอร์เสมอ)
+//   โหมดเดโม่ (ไม่มี DB) = เก็บทุกอย่างใน localStorage เครื่องนี้
+const PE_LS = 'mp_price_draft', PE_DEMO = 'mp_demo_price';
+const peRound = (old, v, it) => (it.int || Number.isInteger(old)) ? Math.round(v) : Math.round(v * 100) / 100;
+const peJob = (id) => PRICES.JOBS.find(j => j.id === id);
+const peKeys = (j, kind) => (j[kind] || []).reduce((a, g) => a.concat(g.items.map(it => it.k)), []);
+const PE_SHARED = ['st.blk', 'st.per', 'st.base']; // เวลาผลิตที่ขาวดำ+สีใช้ร่วมกัน
+const peJobName = (k) => PE_SHARED.includes(k) ? 'งาน Standard ทุกแบบ' : (peJob(PRICES.ITEMS[k].job) || {}).name;
+const peWhen = (ms) => { const d = new Date(ms), t = new Date(), tm = new Date(); tm.setDate(t.getDate() + 1);
+  const hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  return d.toDateString() === t.toDateString() ? hm + ' น.' : d.toDateString() === tm.toDateString() ? 'พรุ่งนี้ ' + hm + ' น.' : d.toLocaleDateString('th-TH', { day: 'numeric', month: 'short' }) + ' ' + hm + ' น.'; };
+const peDate = (at) => { try { return new Date(at).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
+// ข้อความ "เปลี่ยนไปเท่าไร" ของช่องหนึ่ง
+function peDelta(k, o, n){
+  const it = PRICES.ITEMS[k], d = Math.round((n - o) * 100) / 100;
+  if (d === 0) return { t: 'ไม่เปลี่ยน', c: '' };
+  const pct = o > 0 ? ' (' + (d > 0 ? '+' : '−') + Math.abs(Math.round(d / o * 100)) + '%)' : '';
+  if (it.u === 'นาที') return { t: d > 0 ? '▲ ช้าลง ' + PRICES.hm(d) : '▼ เร็วขึ้น ' + PRICES.hm(-d), c: d > 0 ? 'up' : 'dn' };
+  if (it.u === 'บาท') return { t: (d > 0 ? '▲ แพงขึ้น ฿' : '▼ ถูกลง ฿') + Math.abs(d) + pct, c: d > 0 ? 'up' : 'dn' };
+  return { t: (d > 0 ? '▲ +' : '▼ −') + Math.abs(d) + ' ' + it.u, c: d > 0 ? 'up' : 'dn' };
+}
+
+function PricingTab({ onChange }){
+  const P = PRICES;
+  const [pub, setPub] = React.useState(() => ({ set: P.set, off: P.off, at: P.at }));
+  const [temp, setTemp] = React.useState(() => P.temp);
+  const [ch, setCh] = React.useState({});       // ร่าง: { คีย์: ข้อความที่พิมพ์ }
+  const [offD, setOffD] = React.useState(null); // ร่างประเภท Pro ที่ซ่อน (null = ไม่แก้)
+  const [view, setView] = React.useState({ v: 'list' }); // list | job (id, step 1 ราคา / 2 เวลา) | review
+  const [hist, setHist] = React.useState(null);
+  const [okBig, setOkBig] = React.useState({});  // ช่องที่เปลี่ยนเยอะและเจ้าของกดยืนยันแล้ว
+  const [tierTab, setTierTab] = React.useState('std');
+  const [stage, setStage] = React.useState(DB ? 'loading' : 'ready'); // loading | ready | nosql
+  const [busy, setBusy] = React.useState(false);
+  const [agree, setAgree] = React.useState(false);
+  const [sx, setSx] = React.useState({});        // ค่าที่กรอกในกล่องลองคิด แยกตามงาน
+  const [tStd, setTStd] = React.useState(true), [tPro, setTPro] = React.useState(true);
+  const [tMin, setTMin] = React.useState(30), [tUntil, setTUntil] = React.useState('eod'), [tOpen, setTOpen] = React.useState(false);
+  const [, setTick] = React.useState(0);
+  const draftReady = React.useRef(false);
+
+  const demoGet = () => { try { return JSON.parse(localStorage.getItem(PE_DEMO) || 'null') || { data: { v: 1, set: {}, off: [] }, temp: [], log: [] }; } catch (e) { return { data: { v: 1, set: {}, off: [] }, temp: [], log: [] }; } };
+  // โหลดค่าที่เผยแพร่ + ชั่วคราว + ประวัติ (ไม่แตะร่าง)
+  const loadPub = async () => {
+    if (!DB) { const d = demoGet(); P.apply(d.data, d.temp, d.at, true); setPub({ set: P.set, off: P.off, at: d.at || null }); setTemp(P.temp); setHist(d.log || []); onChange && onChange(); return true; }
+    try {
+      const [c, lg] = await Promise.all([
+        DB.from('price_config').select('data,temp,updated_at').eq('id', 1).maybeSingle(),
+        DB.from('price_config_log').select('id,at,note,data,prev').order('at', { ascending: false }).limit(30)]);
+      if (c.error) { setStage('nosql'); return false; }
+      const row = c.data || {};
+      P.apply(row.data, row.temp, row.updated_at);
+      setPub({ set: P.set, off: P.off, at: row.updated_at || null }); setTemp(P.temp);
+      if (!lg.error) setHist(lg.data || []);
+      onChange && onChange();
+      return true;
+    } catch (e) { setStage('nosql'); return false; }
+  };
+  React.useEffect(() => { (async () => {
+    const ok = await loadPub(); if (!ok) return;
+    let d = null;
+    if (DB) { try { const r = await DB.from('price_draft').select('data').eq('id', 1).maybeSingle(); if (!r.error && r.data) d = r.data.data; } catch (e) {} }
+    if (!d) { try { d = JSON.parse(localStorage.getItem(PE_LS) || 'null'); } catch (e) {} }
+    if (d) { setCh(d.ch && typeof d.ch === 'object' ? d.ch : {}); setOffD(Array.isArray(d.offD) ? P.cleanOff(d.offD) : null); }
+    draftReady.current = true; setStage('ready');
+  })(); const t = setInterval(() => setTick(x => x + 1), 30000); return () => clearInterval(t); }, []);
+  // บันทึกร่างอัตโนมัติ (เครื่องนี้ทันที · ฐานข้อมูลหลังหยุดพิมพ์ 1.2 วิ)
+  React.useEffect(() => {
+    if (!draftReady.current) return;
+    const d = { ch, offD };
+    try { localStorage.setItem(PE_LS, JSON.stringify(d)); } catch (e) {}
+    if (!DB) return;
+    const t = setTimeout(async () => { try { await DB.from('price_draft').upsert({ id: 1, data: d, updated_at: new Date().toISOString() }); } catch (e) {} }, 1200);
+    return () => clearTimeout(t);
+  }, [ch, offD]);
+  React.useEffect(() => { try { window.scrollTo(0, 0); } catch (e) {} }, [view.v, view.id, view.step]);
+
+  // ── ค่าเทียบ: pubV = ที่ลูกค้าเห็นตอนนี้ · dV = หลังแก้ (ช่องที่ยังผิด = ใช้ค่าเดิม) ──
+  const pubV = React.useMemo(() => P.full(pub.set), [pub]);
+  const dV = React.useMemo(() => { const V = { ...pubV }; Object.keys(ch).forEach(k => { if (P.ITEMS[k] && !P.check(k, ch[k])) V[k] = P.num(ch[k]); }); return V; }, [pubV, ch]);
+  const crossE = P.cross(dV);
+  const raw = (k) => k in ch ? ch[k] : String(pubV[k]);
+  const errOf = (k) => (k in ch ? P.check(k, ch[k]) : '') || crossE[k] || '';
+  const isCh = (k) => k in ch && (!!P.check(k, ch[k]) || P.num(ch[k]) !== pubV[k]);
+  const bigOf = (k) => { if (!isCh(k) || errOf(k)) return ''; const o = pubV[k], n = dV[k]; if (o > 0 && n === 0) return 'เปลี่ยนเป็น 0'; if (o > 0 && Math.abs(n - o) / o > 0.5) return n < o ? 'ลดลงเกินครึ่ง' : 'เพิ่มขึ้นเกินครึ่ง'; return ''; };
+  const offNow = offD || pub.off;
+  const offCh = P.PRO_KEYS.filter(k => offNow.includes(k) !== pub.off.includes(k));
+  const chKeys = P.ORDER.filter(isCh);
+  const nCh = chKeys.length + offCh.length;
+  const badKeys = P.ORDER.filter(k => errOf(k));
+  const needOk = chKeys.filter(k => bigOf(k) && !okBig[k]);
+  const jobCh = (id) => chKeys.some(k => P.ITEMS[k].job === id || (PE_SHARED.includes(k) && (id === 'bw' || id === 'color'))) || offCh.includes(id);
+
+  const setF = (k, v) => {
+    setAgree(false);
+    const s = String(v);
+    setCh(c => { const n = { ...c }; if (!P.check(k, s) && P.num(s) === pubV[k]) delete n[k]; else n[k] = s; return n; });
+    setOkBig(o => { if (!o[k]) return o; const n = { ...o }; delete n[k]; return n; });
+  };
+  const resetKeys = (keys) => { setAgree(false); setCh(c => { const n = { ...c }; keys.forEach(k => delete n[k]); return n; }); };
+  const bulk = (keys, fn) => keys.forEach(k => { const it = P.ITEMS[k], v = fn(dV[k], it); setF(k, Math.max(it.zero ? 0 : (it.int ? 1 : 0.01), peRound(pubV[k], v, it))); });
+  const toggleOff = (id) => { setAgree(false); const cur = offNow; setOffD(cur.includes(id) ? cur.filter(x => x !== id) : cur.concat(id)); };
+  const discard = () => { if (!confirm('ทิ้งการแก้ไขทั้งหมด ' + nCh + ' รายการ?\nหน้าลูกค้ายังเป็นราคาเดิม ไม่มีอะไรเปลี่ยน')) return; setCh({}); setOffD(null); setOkBig({}); setAgree(false); };
+
+  // ── เผยแพร่ ──
+  const noteOf = () => {
+    const parts = chKeys.map(k => { const it = P.ITEMS[k]; return (PE_SHARED.includes(k) ? 'Standard' : (peJob(it.job) || {}).name) + ' ' + it.label + ' ' + P.fmt(k, pubV[k]) + '→' + P.fmt(k, dV[k]); })
+      .concat(offCh.map(id => (offNow.includes(id) ? 'ซ่อน ' : 'เปิดขาย ') + (peJob(id) || {}).name));
+    const s = parts.join(' · ');
+    return s.length > 300 ? s.slice(0, 297) + '…' : s;
+  };
+  const publish = async () => {
+    if (busy || badKeys.length || needOk.length || !agree || !nCh) return;
+    const set = {}; P.ORDER.forEach(k => { if (dV[k] !== P.ITEMS[k].def) set[k] = dV[k]; });
+    const data = { v: 1, set, off: offNow.slice() }, note = noteOf();
+    setBusy(true);
+    try {
+      if (DB) {
+        const { error } = await DB.rpc('publish_price_config', { new_data: data, note_in: note });
+        if (error) { alert('เผยแพร่ไม่สำเร็จ: ' + error.message + '\n(ร่างยังอยู่ครบ ลองใหม่ได้)'); return; }
+        try { await DB.from('price_draft').upsert({ id: 1, data: {}, updated_at: new Date().toISOString() }); } catch (e) {}
+      } else {
+        const d = demoGet(), at = new Date().toISOString();
+        d.log = [{ id: Date.now(), at, note, data, prev: d.data }].concat(d.log || []).slice(0, 30); d.data = data; d.at = at;
+        localStorage.setItem(PE_DEMO, JSON.stringify(d));
+      }
+      setCh({}); setOffD(null); setOkBig({}); setAgree(false);
+      await loadPub(); setView({ v: 'list' });
+      alert('🚀 เผยแพร่แล้ว\nลูกค้าที่เปิดเว็บอยู่จะเห็นราคา/เวลาใหม่ภายใน 1 นาที\nออเดอร์ที่จ่ายเงินแล้วไม่เปลี่ยนราคา');
+    } catch (e) { alert('เผยแพร่ไม่สำเร็จ: ' + (e && e.message || e)); } finally { setBusy(false); }
+  };
+  // ย้อนกลับไปเป็นค่าก่อนการเผยแพร่ครั้งนั้น → ใส่เป็นร่าง แล้วไปหน้าตรวจ (กดเผยแพร่เองอีกครั้ง)
+  const undoTo = (row) => {
+    const prev = row.prev || {}, tgt = P.full(prev.set), n = {};
+    P.ORDER.forEach(k => { if (tgt[k] !== pubV[k]) n[k] = String(tgt[k]); });
+    const off2 = P.cleanOff(prev.off), offDiff = P.PRO_KEYS.some(k => off2.includes(k) !== pub.off.includes(k));
+    if (!Object.keys(n).length && !offDiff) return alert('ตอนนี้ราคา/เวลาเหมือนก่อนการแก้ครั้งนั้นอยู่แล้ว ไม่ต้องย้อนกลับ');
+    if (nCh && !confirm('มีการแก้ไขที่ยังไม่เผยแพร่ ' + nCh + ' รายการ — จะถูกแทนที่ด้วยการย้อนกลับนี้ ตกลงไหม?')) return;
+    setCh(n); setOffD(off2); const ok = {}; Object.keys(n).forEach(k => { ok[k] = true; }); setOkBig(ok); setAgree(false); setView({ v: 'review' });
+  };
+
+  // ── บวก/ลดเวลาชั่วคราว ──
+  const active = P.tempActive(temp);
+  const untilMin = () => { if (tUntil === 'eod') { const n = new Date(), e = new Date(); e.setHours(23, 59, 0, 0); return Math.max(1, Math.ceil((e - n) / 60000)); } return { h1: 60, h2: 120, h4: 240, stop: 60 * 24 * 30 }[tUntil] || 60; };
+  const tempCall = async (std, pro, mins) => {
+    setBusy(true);
+    try {
+      if (DB) { const { error } = await DB.rpc('set_price_temp', { std_in: std, pro_in: pro, minutes_in: mins }); if (error) { alert('ไม่สำเร็จ: ' + error.message); return; } }
+      else {
+        const d = demoGet(), now = Date.now();
+        d.temp = (d.temp || []).map(w => (now >= w.from && now < w.until) ? { ...w, until: now } : w);
+        if (mins > 0) d.temp.push({ std, pro, from: now, until: now + mins * 60000 });
+        localStorage.setItem(PE_DEMO, JSON.stringify(d));
+      }
+      await loadPub(); setTOpen(false);
+    } catch (e) { alert('ไม่สำเร็จ: ' + (e && e.message || e)); } finally { setBusy(false); }
+  };
+  const tempStart = () => {
+    if (!tStd && !tPro) return alert('เลือกก่อนว่าใช้กับงาน Standard หรือ Pro (เลือกได้ทั้งคู่)');
+    if (!tMin) return alert('ใส่จำนวนนาทีก่อน (เช่น +30)');
+    const s = (tStd ? 'Standard ' : '') + (tPro ? (tStd ? '+ ' : '') + 'Pro ' : '');
+    if (!confirm('เริ่มใช้ทันที: งาน ' + s + (tMin > 0 ? 'ช้าลง ' : 'เร็วขึ้น ') + P.hm(Math.abs(tMin)) + '\nมีผลกับออเดอร์ใหม่ตั้งแต่ตอนนี้ ' + (tUntil === 'stop' ? 'จนกว่าจะกดหยุด' : 'ถึง ' + peWhen(Date.now() + untilMin() * 60000)))) return;
+    tempCall(tStd ? tMin : 0, tPro ? tMin : 0, untilMin());
+  };
+  const tempStop = () => { if (confirm('หยุดบวก/ลดเวลาชั่วคราวตอนนี้เลย? ออเดอร์ใหม่จะกลับไปใช้เวลาปกติ')) tempCall(0, 0, 0); };
+  const sgn = (m) => (m > 0 ? '+' : m < 0 ? '−' : '') + P.hm(Math.abs(m));
+
+  // ── ชิ้นส่วนหน้าจอ (ฟังก์ชันธรรมดา — ห้ามทำเป็นคอมโพเนนต์ซ้อน ไม่งั้นช่องกรอกหลุดโฟกัสทุกครั้งที่พิมพ์) ──
+  const field = (k) => {
+    const it = P.ITEMS[k], e = errOf(k), c = isCh(k), big = bigOf(k), d = c && !e ? peDelta(k, pubV[k], dV[k]) : null;
+    return (
+      <div key={k} className="pe-f">
+        <div className="pe-fl">{it.label}{it.per && <span className="pe-per"> {it.per.replace(/^\//, 'ต่อ').replace(/^ต่อ(\d)/, 'ต่อ $1')}</span>}</div>
+        <span className="pe-old" title="ค่าที่ลูกค้าเห็นอยู่ตอนนี้">{P.fmt(k, pubV[k]).replace(it.per, '')}</span>
+        <label className={'pe-inp' + (e || (big && !okBig[k]) ? ' bad' : c ? ' ch' : '')}>
+          <input inputMode="decimal" value={raw(k)} onChange={ev => setF(k, ev.target.value)} onFocus={ev => { try { ev.target.select(); } catch (er) {} }}/>
+          <i>{it.u}</i>
+        </label>
+        {(e || d) && <div className="pe-fd">
+          {e ? <span className="pe-bad">⚠️ {e}</span> : <span className={'pe-dl ' + d.c}>{d.t}</span>}
+          {big && <div className="pe-big">
+            <div>⚠️ {big} — {it.u === 'บาท' ? 'พิมพ์ ' + P.fmt(k, dV[k]) + ' ถูกแน่ไหม? (เดิม ' + P.fmt(k, pubV[k]) + ')' : 'ตั้งใจแก้จริงไหม?'}</div>
+            <label className="pe-okchk"><input type="checkbox" checked={!!okBig[k]} onChange={ev => setOkBig(o => ({ ...o, [k]: ev.target.checked }))}/> ใช่ ตั้งใจแก้เป็นค่านี้จริง</label>
+          </div>}
+        </div>}
+      </div>
+    );
+  };
+  const steps = (on) => {
+    const names = [['ราคา', 'ราคาที่ลูกค้าจ่าย'], ['เวลาผลิต', 'เวลาที่บอกลูกค้า'], ['ตรวจ & เผยแพร่', 'เทียบของเก่า']];
+    return <React.Fragment>
+      <div className="pe-steps pe-pc">{names.map((n, i) => <React.Fragment key={i}>
+        {i > 0 && <div className={'pe-ln' + (i < on ? ' done' : '')}></div>}
+        <div className={'pe-stp' + (i + 1 < on ? ' done' : i + 1 === on ? ' on' : '')}><div className="c">{i + 1 < on ? '✓' : i + 1}</div><div className="t">{n[0]}<small>{n[1]}</small></div></div>
+      </React.Fragment>)}</div>
+      <div className="pe-mob"><div className="pe-msteps">{[1, 2, 3].map(i => <div key={i} className={i < on ? 'done' : i === on ? 'on' : ''}></div>)}</div>
+        <div style={css("font-size:12px;color:var(--acc);font-weight:700;margin-top:8px")}>ขั้นที่ {on} จาก 3 · {names[on - 1][0]}</div></div>
+    </React.Fragment>;
+  };
+  const sampleBox = (j, kind) => {
+    const S = P.SAMPLE[j.id]; if (!S) return null;
+    const cur = sx[j.id] || {}, x = {};
+    S.in.forEach(([t, k, , a, b]) => { const dflt = t === 'n' ? a : b; const v = cur[k]; x[k] = t === 'n' ? (isFinite(P.num(v)) && P.num(v) >= 0 ? P.num(v) : dflt) : (v != null ? v : dflt); });
+    const setX = (k, v) => setSx(o => ({ ...o, [j.id]: { ...(o[j.id] || {}), [k]: v } }));
+    const inputs = <div className="pe-sin">{S.in.map(([t, k, label, a, b]) => <div key={k}>
+      <div className="pe-lbl">{label}</div>
+      {t === 'n' ? <label className="pe-inp sm"><input inputMode="decimal" value={cur[k] != null ? cur[k] : String(a)} onChange={ev => setX(k, ev.target.value)}/><i>{b}</i></label>
+        : <div className="pe-seg">{a.map(([val, lb]) => <button key={val} className={x[k] === val ? 'on' : ''} onClick={() => setX(k, val)}>{lb}</button>)}</div>}
+    </div>)}</div>;
+    if (kind === 'price') {
+      const nw = S.price(dV, x), od = S.price(pubV, x), df = nw.tot - od.tot;
+      return <div className="pe-card pe-calc"><div style={css("font-weight:700;font-size:15px")}>🧮 ลองคิดราคา</div><div className="pe-sub">ลองสเปกเหมือนลูกค้าสั่ง ดูว่าราคาออกมาถูกไหม</div>{inputs}
+        <div className="pe-res"><div><div className="pe-sub">ราคาเดิม ฿{od.tot}</div><div className="pe-tot">฿{nw.tot}</div></div>
+          <div className={'pe-dl ' + (df > 0 ? 'up' : df < 0 ? 'dn' : '')}>{df > 0 ? '▲ แพงขึ้น ฿' + df : df < 0 ? '▼ ถูกลง ฿' + (-df) : 'เท่าเดิม'}</div></div>
+        <div className="pe-sub" style={css("margin-top:4px")}>{nw.how} · ยังไม่รวมค่าส่ง</div></div>;
+    }
+    const nw = S.time(dV, x), od = S.time(pubV, x), pro = j.tier === 'pro', now = Date.now();
+    const fin = (m) => pro ? proWorkEnd(now, m) : now + m * 60000, df = nw.min - od.min;
+    return <div className="pe-card pe-calc"><div style={css("font-weight:700;font-size:15px")}>🧮 ลองดูเวลาเสร็จ</div><div className="pe-sub">ถ้าลูกค้าสั่งตอนนี้ เวลาผลิตโดยประมาณ</div>{inputs}
+      <div className="pe-res"><div><div className="pe-sub">เดิม: {P.hm(od.min)} (เสร็จ {peWhen(fin(od.min))})</div><div className="pe-tot" style={css("font-size:24px")}>เสร็จ {peWhen(fin(nw.min))}</div></div>
+        <div className={'pe-dl ' + (df > 0 ? 'up' : df < 0 ? 'dn' : '')}>{df > 0 ? '▲ ช้าลง ' + P.hm(df) : df < 0 ? '▼ เร็วขึ้น ' + P.hm(-df) : 'เท่าเดิม'}</div></div>
+      <div className="pe-sub" style={css("margin-top:4px")}>{P.hm(nw.min)} = {nw.how}{pro ? ' · นับเฉพาะเวลาผลิตของร้าน Pro (จ.–ส. 08:30–21:00)' : ' · ยังไม่รวมคิวงานที่รออยู่และเวลาส่ง'}</div></div>;
+  };
+  const custBox = (id) => {
+    const rows = P.custView(id, dV); if (!rows.length) return null;
+    return <div className="pe-card"><div style={css("font-weight:700;font-size:15px;margin-bottom:8px")}>👀 ลูกค้าจะเห็นแบบนี้</div>
+      <div className="pe-cust">{rows.map((r, i) => <div key={i} style={css(i ? "margin-top:10px" : "")}>
+        <div className="pe-lbl">{r.label}</div>
+        {r.chips ? <div style={css("display:flex;flex-wrap:wrap;gap:6px")}>{r.chips.map((c, j) => <span key={j} className="pe-cchip">{c}</span>)}</div> : <div style={css("font-size:13px;font-weight:700")}>{r.text}</div>}
+      </div>)}</div></div>;
+  };
+  const tempCard = (compact) => {
+    if (compact) return <div className="pe-card pe-mob pe-tempc" onClick={() => setTOpen(o => !o)}>
+      <span style={css("font-size:20px")}>⏱</span>
+      <div style={css("flex:1;min-width:0")}><b style={css("font-size:13.5px")}>เวลาผลิตชั่วคราว</b>
+        <div style={css("font-size:11.5px;font-weight:700;color:" + (active ? "#d9480f" : "var(--sub)"))}>{active ? [active.std ? 'Standard ' + sgn(active.std) : '', active.pro ? 'Pro ' + sgn(active.pro) : ''].filter(Boolean).join(' · ') + ' · ถึง ' + (active.until - Date.now() > 7 * 864e5 ? 'กดหยุด' : peWhen(active.until)) : 'ไม่ได้ใช้ · เวลาปกติ'}</div></div>
+      <span className="pe-btn sm" style={css("background:#e8590c;color:#fff;border-color:#e8590c")}>{tOpen ? 'ปิด' : 'ปรับ'}</span></div>;
+    const exStart = Date.now() + 90 * 60000;
+    return <div className="pe-card pe-temp">
+      <div style={css("display:flex;align-items:center;gap:8px")}><span style={css("font-size:22px")}>⏱</span><div><div style={css("font-weight:700;font-size:16px")}>เพิ่ม/ลดเวลาผลิตชั่วคราว</div><div className="pe-sub">งานล้น · เครื่องเสีย · ช่างลา — มีผลทันที ไม่ต้องเผยแพร่</div></div></div>
+      {active && <div className="pe-active">
+        <div style={css("font-weight:700")}>🟠 กำลังใช้อยู่</div>
+        <div style={css("margin-top:3px")}>{[active.std ? 'Standard ' + sgn(active.std) : '', active.pro ? 'Pro ' + sgn(active.pro) : ''].filter(Boolean).join(' · ')} · {active.until - Date.now() > 7 * 864e5 ? 'จนกว่าจะกดหยุด' : 'ถึง ' + peWhen(active.until) + ' (อีก ' + P.hm((active.until - Date.now()) / 60000) + ')'}</div>
+        <button className="pe-btn sm" disabled={busy} onClick={tempStop} style={css("margin-top:8px;border-color:#d9480f;color:#d9480f")}>■ หยุดตอนนี้</button>
+      </div>}
+      <div className="pe-lbl" style={css("margin-top:12px")}>{active ? 'ตั้งค่าใหม่ (แทนที่อันที่ใช้อยู่)' : 'ใช้กับงาน'}</div>
+      <div style={css("display:flex;gap:8px")}>{[['Standard', tStd, setTStd], ['Pro', tPro, setTPro]].map(([lb, on, set]) => <button key={lb} className={'pe-chip' + (on ? ' on' : '')} onClick={() => set(!on)}>{on ? '✓ ' : ''}{lb}</button>)}</div>
+      <div className="pe-lbl" style={css("margin-top:12px")}>บวก (หรือลด) เวลาทุกออเดอร์ใหม่</div>
+      <div style={css("display:flex;align-items:center;gap:10px")}>
+        <button className="pe-btn" style={css("width:46px;font-size:20px;padding:0")} onClick={() => setTMin(m => Math.max(-120, m - 15))}>−</button>
+        <div style={css("flex:1;text-align:center;font-size:26px;font-weight:700;color:" + (tMin >= 0 ? "#d9480f" : "#1971c2"))}>{sgn(tMin) || '0 นาที'}</div>
+        <button className="pe-btn" style={css("width:46px;font-size:20px;padding:0")} onClick={() => setTMin(m => Math.min(600, m + 15))}>+</button>
+      </div>
+      <div style={css("display:flex;gap:6px;margin-top:8px")}>{[15, 30, 60, 120, -15].map(m => <button key={m} className={'pe-chip sm' + (tMin === m ? ' hot' : '')} onClick={() => setTMin(m)}>{m > 0 ? '+' : '−'}{Math.abs(m) >= 60 ? Math.abs(m) / 60 + ' ชม.' : Math.abs(m)}</button>)}</div>
+      <div className="pe-lbl" style={css("margin-top:12px")}>ใช้ถึงเมื่อไหร่</div>
+      <select className="pe-sel" value={tUntil} onChange={e => setTUntil(e.target.value)}>
+        <option value="h1">1 ชั่วโมง</option><option value="h2">2 ชั่วโมง</option><option value="h4">4 ชั่วโมง</option><option value="eod">วันนี้ถึง 23:59 น.</option><option value="stop">จนกว่าจะกดหยุด</option>
+      </select>
+      {tMin !== 0 && <div className="pe-hint" style={css("margin:10px 0 0")}>ลูกค้าจะเห็นเวลาเสร็จ<b>{tMin > 0 ? 'ช้าลง ' : 'เร็วขึ้น '}{P.hm(Math.abs(tMin))}</b> เช่น เดิม "เสร็จ {peWhen(exStart)}" → "เสร็จ {peWhen(exStart + tMin * 60000)}"</div>}
+      <button className="pe-btn" disabled={busy || (!tStd && !tPro) || !tMin} onClick={tempStart} style={css("width:100%;margin-top:12px;height:46px;background:#e8590c;color:#fff;border-color:#e8590c")}>{busy ? 'กำลังบันทึก…' : 'เริ่มใช้ทันที'}</button>
+    </div>;
+  };
+  const histCard = () => <div className="pe-card"><div style={css("font-weight:700;font-size:15px;margin-bottom:6px")}>🕘 ประวัติการเผยแพร่</div>
+    {!hist ? <div className="pe-sub">กำลังโหลด…</div> : !hist.length ? <div className="pe-sub">ยังไม่เคยเผยแพร่ — ตอนนี้ใช้ราคาเดิมในระบบทั้งหมด</div>
+      : hist.slice(0, 12).map(h => <div key={h.id} className="pe-hrow"><div className="pe-hd">{peDate(h.at)}</div><div style={css("flex:1;min-width:0;line-height:1.5")}>{h.note || 'แก้ราคา/เวลา'}</div>
+        {h.prev && <button className="pe-link" onClick={() => undoTo(h)} title="ใส่ค่าก่อนการแก้ครั้งนี้เป็นร่าง แล้วไปหน้าตรวจ">↩ ย้อนกลับ</button>}</div>)}</div>;
+  const header = (sub) => <div>
+    <div style={css("font-size:22px;font-weight:700")}>🛠 แก้ไขงานปริ้น</div>
+    {sub && <div className="pe-sub" style={css("margin-top:3px;font-size:12.5px")}>แก้ราคา · เวลาผลิต · เปิด/ซ่อนงาน ได้เองทั้งหมด — <b style={css("color:var(--ink)")}>แก้แล้วยังไม่ขึ้นเว็บลูกค้า จนกว่าจะกด "เผยแพร่"</b></div>}
+  </div>;
+
+  if (stage === 'loading') return <div className="pe"><div className="pe-card pe-sub">กำลังโหลดราคาปัจจุบัน…</div></div>;
+  if (stage === 'nosql') return <div className="pe">{header(false)}<div className="pe-card" style={css("background:var(--warnBg);border-color:var(--warnLine);color:var(--warnInk);line-height:1.7")}>
+    <b>ยังใช้หน้านี้ไม่ได้ — ต้องติดตั้งในฐานข้อมูลก่อน 1 ครั้ง</b><br/>รันโค้ด SQL ที่ Claude ส่งให้ (วางใน Supabase ผ่าน Safari แล้วกด Run) จากนั้นกดรีเฟรชหน้านี้<br/>ระหว่างนี้หน้าลูกค้ายังใช้ราคาเดิมตามปกติ</div></div>;
+
+  // ── หน้าแก้ทีละงาน (ขั้น 1 ราคา · ขั้น 2 เวลาผลิต) ──
+  if (view.v === 'job') {
+    const j = peJob(view.id), kind = view.step === 1 ? 'price' : 'time', keys = peKeys(j, kind);
+    const bad = keys.filter(k => errOf(k)), wait = keys.filter(k => bigOf(k) && !okBig[k]);
+    const money = keys.filter(k => P.ITEMS[k].u === 'บาท'), mins = keys.filter(k => P.ITEMS[k].u === 'นาที'), edited = keys.filter(k => k in ch);
+    const next = () => { if (bad.length || wait.length) return; setView(view.step === 1 ? { v: 'job', id: j.id, step: 2 } : { v: 'review' }); };
+    const shared = kind === 'time' && (j.id === 'bw' || j.id === 'color');
+    return <div className="pe">
+      <div className="pe-crumb"><button className="pe-link" onClick={() => setView({ v: 'list' })}>แก้ไขงานปริ้น</button> › {j.tier === 'pro' ? 'Pro' : 'Standard'} › <b>{j.name}</b></div>
+      {steps(view.step)}
+      <div className="pe-grid">
+        <div className="pe-card" style={css("padding:18px")}>
+          <div className="pe-h2"><span className="pe-num">{view.step}</span>{kind === 'price' ? 'ราคา' : 'เวลาผลิต'} — {j.icon} {j.name}</div>
+          {kind === 'price' ? <div className="pe-hint">ช่อง<b>เทา</b> = ราคาที่ลูกค้าเห็นอยู่ตอนนี้ · พิมพ์ราคาใหม่ในช่อง<b>ขาว</b> · ช่องที่แก้จะเป็นสีเหลือง · ถ้าเลขเปลี่ยนเยอะผิดปกติ ระบบจะเตือนสีแดงให้ยืนยันก่อน</div>
+            : <div className="pe-hint" style={css("background:var(--accSoft);color:#1c3d7a")}>{j.tier === 'pro' ? <span>สูตร: <b>เวลาผลิต = นาทีต่อหน่วย × จำนวน (+ เวลาเสริม)</b> · นับเฉพาะเวลาผลิตของร้าน Pro (จ.–ส. 08:30–21:00 ปิดร้านแล้วนาฬิกาหยุด)</span>
+              : <span>สูตร: <b>งานปกติ = รอบ × นาทีต่อรอบ + เวลาเตรียมงาน · งานด่วน = รอบ × นาทีต่อรอบด่วน</b> (+ เข้าเล่ม) · บวกคิวงานที่รออยู่ให้อัตโนมัติ</span>}</div>}
+          {shared && <div className="pe-hint">🔗 {P.JOBS[0].time[0].note}</div>}
+          {(j[kind] || []).map((g, gi) => <div key={gi} style={css(gi ? "margin-top:16px" : "")}>
+            <div style={css("font-weight:700;margin:4px 0 4px")}>{['①', '②', '③', '④', '⑤'][gi] || '•'} {g.t}</div>
+            <div className="pe-fh pe-pc"><span>รายการ</span><span>ตอนนี้</span><span>ค่าใหม่</span></div>
+            {g.items.map(it => field(it.k))}
+          </div>)}
+          <div className="pe-tools">
+            <span className="pe-lbl" style={css("margin:0")}>ปรับทั้งหน้านี้ทีเดียว:</span>
+            {money.length > 0 && <React.Fragment>
+              <button className="pe-chip sm" onClick={() => bulk(money, v => v * 1.1)}>+10%</button>
+              <button className="pe-chip sm" onClick={() => bulk(money, v => v * 0.9)}>−10%</button>
+              <button className="pe-chip sm" onClick={() => bulk(money, v => v + 5)}>+฿5</button></React.Fragment>}
+            {mins.length > 0 && <React.Fragment>
+              <button className="pe-chip sm" onClick={() => bulk(mins, v => v + 5)}>+5 นาที</button>
+              <button className="pe-chip sm" onClick={() => bulk(mins, v => v - 5)}>−5 นาที</button></React.Fragment>}
+            <button className="pe-chip sm" disabled={!edited.length} onClick={() => resetKeys(keys)}>↺ คืนค่าเดิมทั้งหน้า</button>
+          </div>
+        </div>
+        <div className="pe-side">{sampleBox(j, kind)}{kind === 'price' && custBox(j.id)}</div>
+      </div>
+      <div className="pe-nav">
+        <button className="pe-btn big" onClick={() => setView(view.step === 2 ? { v: 'job', id: j.id, step: 1 } : { v: 'list' })}>‹ {view.step === 2 ? 'ย้อน: ราคา' : 'หน้ารวม'}</button>
+        <div style={css("flex:1")}></div>
+        <button className="pe-btn big pe-pc" onClick={() => setView({ v: 'list' })}>💾 เก็บไว้ก่อน กลับหน้ารวม</button>
+        <button className="pe-btn pri big" disabled={bad.length > 0 || wait.length > 0} onClick={next}>{view.step === 1 ? 'ต่อไป: เวลาผลิต ›' : 'ต่อไป: ตรวจ & เผยแพร่ ›'}</button>
+      </div>
+      {(bad.length > 0 || wait.length > 0) && <div className="pe-bad" style={css("text-align:right;margin-top:-6px;font-size:12px")}>{bad.length ? 'แก้ช่องสีแดงก่อน (' + bad.length + ' ช่อง)' : 'ติ๊กยืนยันช่องที่เปลี่ยนเยอะก่อน (' + wait.length + ' ช่อง)'}</div>}
+      <div className="pe-sub" style={css("text-align:center;padding-bottom:8px")}>บันทึกร่างให้อัตโนมัติทุกครั้งที่พิมพ์ — ปิดหน้า/สลับเครื่องแล้วกลับมาแก้ต่อได้</div>
+    </div>;
+  }
+
+  // ── ขั้น 3: ตรวจ & เผยแพร่ ──
+  if (view.v === 'review') {
+    const jobs = [...new Set(chKeys.map(k => P.ITEMS[k].job).concat(offCh))].slice(0, 3);
+    return <div className="pe">
+      <div className="pe-crumb"><button className="pe-link" onClick={() => setView({ v: 'list' })}>แก้ไขงานปริ้น</button> › <b>ตรวจและเผยแพร่</b></div>
+      {steps(3)}
+      <div className="pe-grid">
+        <div className="pe-card" style={css("padding:18px")}>
+          <div className="pe-h2"><span className="pe-num">3</span>ตรวจก่อนขึ้นเว็บ — มีอะไรเปลี่ยนบ้าง</div>
+          <div className="pe-sub" style={css("margin:4px 0 12px")}>เทียบกับที่ลูกค้าเห็นอยู่ตอนนี้ · แตะรายการเพื่อกลับไปแก้</div>
+          {!nCh && <div className="pe-hint">ยังไม่มีอะไรเปลี่ยน — กลับไปหน้ารวมแล้วเลือกงานที่จะแก้</div>}
+          {chKeys.map(k => { const it = P.ITEMS[k], e = errOf(k), d = e ? null : peDelta(k, pubV[k], dV[k]), w = bigOf(k);
+            return <div key={k} className="pe-drow" onClick={() => setView({ v: 'job', id: PE_SHARED.includes(k) ? 'bw' : it.job, step: it.kind === 'price' ? 1 : 2 })}>
+              <div className="pe-dj"><b>{peJobName(k)}</b><span>{it.kind === 'time' ? '⏱ เวลา ' : '💰 ราคา '}{it.label}</span></div>
+              <div className="pe-dv"><span className="pe-old sm">{P.fmt(k, pubV[k])}</span><span className="pe-arrow">→</span>
+                {e ? <span className="pe-bad">⚠️ {e}</span> : <span className="pe-newv">{P.fmt(k, dV[k])}</span>}
+                {d && <span className={'pe-dl ' + d.c}>{d.t}</span>}{w && <span className="pe-bad">⚠️ {w}</span>}</div>
+            </div>; })}
+          {offCh.map(id => { const j = peJob(id), hide = offNow.includes(id);
+            return <div key={id} className="pe-drow" onClick={() => setView({ v: 'list' })}>
+              <div className="pe-dj"><b>{j.icon} {j.name}</b><span>การแสดงผลบนหน้าลูกค้า</span></div>
+              <div className="pe-dv"><span className="pe-old sm">{hide ? 'เปิดขาย' : 'ซ่อนอยู่'}</span><span className="pe-arrow">→</span><span className="pe-newv" style={css(hide ? "background:#f1f3f5;border-color:#ced4da" : "background:#ebfbee;border-color:#8ce99a")}>{hide ? '🙈 ซ่อน (ลูกค้าสั่งไม่ได้)' : '✅ เปิดขาย'}</span></div>
+            </div>; })}
+          {badKeys.length > 0 && <div className="pe-hint" style={css("background:#fff5f5;color:#c92a2a")}>⚠️ มีช่องที่ยังใช้ไม่ได้ {badKeys.length} ช่อง — แตะรายการสีแดงเพื่อกลับไปแก้ก่อน</div>}
+          {needOk.length > 0 && <div className="pe-hint" style={css("background:#fff5f5;color:#c92a2a")}>⚠️ มี {needOk.length} รายการที่เปลี่ยนเยอะผิดปกติ — แตะรายการแล้วติ๊กยืนยันก่อน</div>}
+          <div className="pe-notes">✅ ออเดอร์ที่จ่ายเงินแล้ว <b>ไม่เปลี่ยนราคา</b> — ใช้ของใหม่เฉพาะออเดอร์ที่สั่งหลังเผยแพร่<br/>✅ ลูกค้าที่เปิดเว็บค้างไว้ จะเห็นของใหม่ภายใน 1 นาที (คนที่อยู่หน้าชำระเงินจะเปลี่ยนหลังออกจากหน้านั้น)<br/>✅ ผิดพลาด? กด "↩ ย้อนกลับ" ในประวัติการเผยแพร่ได้เสมอ</div>
+          <label className={'pe-agree' + (agree ? ' on' : '')}><input type="checkbox" checked={agree} disabled={!nCh || badKeys.length > 0 || needOk.length > 0} onChange={e => setAgree(e.target.checked)}/> ตรวจแล้ว ราคาและเวลาถูกต้องทุกรายการ</label>
+          <div className="pe-nav" style={css("position:static;margin:14px 0 0;padding:0;background:none;border:none")}>
+            <button className="pe-btn big" onClick={() => setView({ v: 'list' })}>‹ กลับไปแก้</button><div style={css("flex:1")}></div>
+            <button className="pe-btn pri big" style={css("height:54px;font-size:16px;padding:0 24px")} disabled={busy || !nCh || !agree || badKeys.length > 0 || needOk.length > 0} onClick={publish}>{busy ? 'กำลังเผยแพร่…' : '🚀 เผยแพร่ขึ้นเว็บลูกค้า'}</button>
+          </div>
+        </div>
+        <div className="pe-side">{jobs.map(id => <React.Fragment key={id}>{custBox(id)}</React.Fragment>)}</div>
+      </div>
+    </div>;
+  }
+
+  // ── หน้ารวม ──
+  const rowOf = (j) => {
+    const [pr, tm] = P.summary(j.id, pubV), hidden = offNow.includes(j.id), canHide = j.tier === 'pro' && !j.noHide;
+    return <div key={j.id} className="pe-row">
+      <div className="pe-ic">{j.icon}</div>
+      <div style={css("flex:1;min-width:0;cursor:pointer")} onClick={() => setView({ v: 'job', id: j.id, step: 1 })}>
+        <div style={css("font-size:14.5px;font-weight:700;display:flex;flex-wrap:wrap;align-items:center;gap:6px")}>{j.name}
+          {jobCh(j.id) && <span className="pe-pill draft">แก้แล้ว · ยังไม่ขึ้นเว็บ</span>}{hidden && <span className="pe-pill off">ซ่อนอยู่</span>}</div>
+        <div className="pe-meta"><span>💰 <b>{pr}</b></span><span>⏱ <b>{tm}</b></span></div>
+      </div>
+      {canHide && <div style={css("text-align:center;font-size:10.5px;color:var(--sub);flex:none")} onClick={() => toggleOff(j.id)}>
+        <div className={'pe-sw' + (hidden ? ' off' : '')}></div><div style={css("margin-top:3px")}>{hidden ? 'ซ่อนอยู่' : 'เปิดขาย'}</div></div>}
+      <button className="pe-btn sm ghost" onClick={() => setView({ v: 'job', id: j.id, step: 1 })}>แก้ไข ›</button>
+    </div>;
+  };
+  const std = P.JOBS.filter(j => j.tier === 'std'), pro = P.JOBS.filter(j => j.tier === 'pro');
+  return <div className="pe">
+    {header(true)}
+    <div className="pe-how">
+      <div><span className="pe-num">1</span><div><b>เลือกงานที่จะแก้</b><small>กด "แก้ไข" ที่งานนั้น</small></div></div>
+      <div><span className="pe-num">2</span><div><b>แก้ราคา → เวลาผลิต</b><small>มีกล่องลองคิด + เตือนถ้าพิมพ์ผิด</small></div></div>
+      <div><span className="pe-num y">3</span><div><b>ตรวจ แล้วกด "เผยแพร่"</b><small>ลูกค้าเห็นภายใน 1 นาที · ย้อนกลับได้</small></div></div>
+    </div>
+    {tempCard(true)}
+    {tOpen && <div className="pe-mob">{tempCard(false)}</div>}
+    <div className="pe-grid">
+      <div style={css("display:flex;flex-direction:column;gap:14px;min-width:0")}>
+        <div className="pe-tiers pe-mob">{[['std', 'Standard (' + std.length + ')'], ['pro', 'Pro (' + pro.length + ')']].map(([k, lb]) => <button key={k} className={'pe-chip' + (tierTab === k ? ' on' : '')} onClick={() => setTierTab(k)}>{lb}</button>)}</div>
+        <div className={'pe-card' + (tierTab !== 'std' ? ' pe-tierhide' : '')} style={css("padding:8px 14px")}>
+          <div className="pe-sec"><span className="pe-pill std">STANDARD</span><b style={css("font-size:15px")}>งานเอกสาร A4</b><span className="pe-sub">· {std.length} รายการ</span></div>
+          {std.map(rowOf)}
+        </div>
+        <div className={'pe-card' + (tierTab !== 'pro' ? ' pe-tierhide' : '')} style={css("padding:8px 14px")}>
+          <div className="pe-sec"><span className="pe-pill pro">PRO</span><b style={css("font-size:15px")}>งานพิมพ์พิเศษ</b><span className="pe-sub">· {pro.length} รายการ · สวิตช์ = เปิดขาย/ซ่อนจากหน้าลูกค้า</span></div>
+          {pro.map(rowOf)}
+        </div>
+        <div className="pe-sub" style={css("text-align:center")}>➕ เพิ่มประเภทงานใหม่ — กำลังทำในรอบถัดไป</div>
+      </div>
+      <div className="pe-side"><div className="pe-pc">{tempCard(false)}</div>{histCard()}</div>
+    </div>
+    {nCh > 0 ? <div className="pe-bar">
+      <div className="pe-dot"></div>
+      <div style={css("flex:1;min-width:0")}><b style={css("font-size:14px")}>แก้ไว้ {nCh} รายการ ยังไม่ขึ้นเว็บลูกค้า</b>
+        <div className="pe-pc" style={css("font-size:11.5px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis")}>{[...new Set(chKeys.map(peJobName).concat(offCh.map(id => (peJob(id) || {}).name)))].join(' · ')}</div></div>
+      <button className="pe-btn sm pe-pc" style={css("background:transparent;color:#fff;border-color:rgba(255,255,255,.35)")} onClick={discard}>ทิ้งการแก้ไข</button>
+      <button className="pe-btn y" onClick={() => { setAgree(false); setView({ v: 'review' }); }}>ตรวจ & เผยแพร่ →</button>
+    </div> : <div style={css("height:8px")}></div>}
+  </div>;
+}
+
 function AdminApp(){
   const [authed, setAuthed] = React.useState(!DB);
   const [tab, setTab] = React.useState('home');
@@ -2716,8 +3249,21 @@ function AdminApp(){
   const [orders, setOrders] = React.useState(DB ? [] : DEMO_ORDERS);
   const [loading, setLoading] = React.useState(!!DB);
   const [busyId, setBusyId] = React.useState(null);
-  const dueMap = React.useMemo(() => { const m = {}, ix = dueIndex(orders); orders.forEach(o => { m[o.id] = dueInfo(o, ix); }); return m; }, [orders]); // กำหนดเวลาตามเกณฑ์ (คิดคิว ณ ตอนสั่งของแต่ละใบ)
+  const [priceVer, setPriceVer] = React.useState(0); // เปลี่ยนเมื่อโหลดราคา/เวลาผลิตที่เผยแพร่ใหม่ → คิดกำหนดเวลาใหม่
+  const dueMap = React.useMemo(() => { const m = {}, ix = dueIndex(orders); orders.forEach(o => { m[o.id] = dueInfo(o, ix); }); return m; }, [orders, priceVer]); // กำหนดเวลาตามเกณฑ์ (คิดคิว ณ ตอนสั่งของแต่ละใบ)
   const [lastSync, setLastSync] = React.useState(null);
+  // ราคา/เวลาผลิตที่เผยแพร่ (ตาราง price_config) + ประวัติ (ใช้หาค่างานด่วน ณ วันที่สั่ง) — ยังไม่รัน SQL = ใช้ค่าในโค้ด
+  React.useEffect(() => {
+    if (!PRICES || !DB || !authed) return;
+    const load = async () => { try {
+      const [c, lg] = await Promise.all([DB.from('price_config').select('data,temp,updated_at').eq('id', 1).maybeSingle(),
+        DB.from('price_config_log').select('at,data').order('at', { ascending: true }).limit(1000)]);
+      if (!c.error && c.data) PRICES.apply(c.data.data, c.data.temp, c.data.updated_at);
+      if (!lg.error && Array.isArray(lg.data)) PRICE_LOG = lg.data;
+      setPriceVer(v => v + 1);
+    } catch (e) {} };
+    load(); const t = setInterval(load, 60000); return () => clearInterval(t);
+  }, [authed]);
   const [oaOpen, setOaOpen] = React.useState(false); // หน้าต่างเพิ่มออเดอร์ LINE OA
   const [typeFilter, setTypeFilter] = React.useState('all'); // ประเภทงานในหัวข้อออเดอร์: all | std | pro
   const [filter, setFilter] = React.useState('pending'); // แถบสถานะแบบ pro.html: กำลังทำ/เสร็จแล้ว/ยกเลิก
@@ -3340,7 +3886,7 @@ function AdminApp(){
       (o.files || []).some(f => f.copies && f.copies !== (o.copies || 1)) ? o.files.map(f => f.copies || o.copies || 1).join(' | ') : (o.copies || 1), (o.files || []).reduce((a, f) => a + (f.pages || 0), 0), // ชุดไม่เท่ากัน = ชุดรายไฟล์ เรียงตามไฟล์
       (o.files || []).map(f => f.name).join(' | '), o.point || '', o.addr || '', o.phone || '', o.time || '',
       o.express ? 'ใช่' : '', o.night ? 'ใช่' : '',
-      o.print_cost || 0, o.bind_cost || 0, o.express ? Math.max(0, (o.delivery_cost || 0) - EXPRESS_FEE) : (o.delivery_cost || 0), o.express ? EXPRESS_FEE : 0, o.night_fee || 0, o.coupon || '', o.discount || 0, o.total || 0, o.cancel_reason || '',
+      o.print_cost || 0, o.bind_cost || 0, o.express ? Math.max(0, (o.delivery_cost || 0) - expressFeeOf(o)) : (o.delivery_cost || 0), o.express ? expressFeeOf(o) : 0, o.night_fee || 0, o.coupon || '', o.discount || 0, o.total || 0, o.cancel_reason || '',
       ...[0, 1, 2, 3].map(i => (o.times || [])[i] || ''), leadMinutes(o) ?? '', o.source === 'line' ? 'LINE OA' : 'เว็บ'
     ]);
     const csv = '\ufeff' + [head].concat(rows).map(r => r.map(esc).join(',')).join('\r\n');
@@ -3481,7 +4027,7 @@ function AdminApp(){
 
   const NAV = [
     ['home', FI.home(17), 'ภาพรวม'], ['orders', FI.clipboard(17), 'ออเดอร์'], ['chats', FI.chat(17), 'ข้อความ'],
-    ['overview', FI.award(17), 'สรุปรวม'], ['stats', FI.chart(17), 'ยอดขาย'], ['customers', FI.users(17), 'ลูกค้า'], ['banners', FI.volume(17), 'โปรโมชั่น'], ['perks', FI.star(17), 'คูปอง/แต้ม']
+    ['overview', FI.award(17), 'สรุปรวม'], ['stats', FI.chart(17), 'ยอดขาย'], ['customers', FI.users(17), 'ลูกค้า'], ['banners', FI.volume(17), 'โปรโมชั่น'], ['perks', FI.star(17), 'คูปอง/แต้ม'], ['pricing', FI.tool(17), 'แก้ไขงานปริ้น']
   ];
   const unreadTotal = Object.values(unreadMap).reduce((a, n) => a + n, 0);
   return (
@@ -3518,7 +4064,7 @@ function AdminApp(){
       <div className={"mp-scrim" + (navOpen ? " show" : "")} onClick={() => setNavOpen(false)}></div>
 
       <div className="mp-main">
-    <div className="mp-content" style={css("max-width:560px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;color:var(--ink)")}>
+    <div className={"mp-content" + (tab === 'pricing' ? ' mp-wide' : '')} style={css("max-width:560px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;color:var(--ink)")}>
       <div style={css("background:var(--head);color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10")}>
         <div style={css("display:flex;align-items:center;gap:10px")}>
           <button className="mp-burger" onClick={() => setNavOpen(true)} style={css("background:rgba(255,255,255,.16);border:none;color:#fff;width:38px;height:38px;border-radius:10px;font-size:17px;cursor:pointer;align-items:center;justify-content:center;flex:none")}>☰</button>
@@ -3710,6 +4256,12 @@ function AdminApp(){
                 {badge > 0 && <span style={css("position:absolute;top:6px;right:8px;min-width:16px;height:16px;border-radius:99px;background:#c92a2a;color:#fff;font-size:9.5px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 4px")}>{badge}</span>}
               </div>
             ))}
+          </div>
+          {/* แก้ราคา/เวลาผลิตเอง (2026-12-18) — แถบเต็มความกว้างใต้กริด ไม่ให้เหลือการ์ดโดด */}
+          <div onClick={() => setTab('pricing')} style={css("display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:12px 14px;cursor:pointer;box-shadow:var(--shadow)")}>
+            <div style={css("width:40px;height:40px;border-radius:12px;background:var(--accSoft);color:var(--acc);display:flex;align-items:center;justify-content:center;flex:none")}>{FI.tool(20)}</div>
+            <div style={css("flex:1;min-width:0")}><div style={css("font-size:13px;font-weight:700")}>แก้ไขงานปริ้น</div><div style={css("font-size:11px;color:var(--sub);margin-top:1px")}>แก้ราคา · เวลาผลิต · เปิด/ซ่อนงาน · บวกเวลาชั่วคราว</div></div>
+            <span style={css("color:var(--acc);font-weight:700;font-size:18px")}>›</span>
           </div>
         </div>
       )}
@@ -4136,6 +4688,7 @@ function AdminApp(){
       )}
 
       {tab === 'perks' && <PerksTab/>}
+      {tab === 'pricing' && PRICES && <PricingTab onChange={() => setPriceVer(v => v + 1)}/>}
       {tab === 'customers' && (
         <div style={css("padding:14px 16px 40px;display:flex;flex-direction:column;gap:10px")}>
           {/* สรุปภาพรวม */}
