@@ -33,6 +33,7 @@
   @page{ size:A4; margin:12mm }
 </style>
 <script src="./config.js"></script>
+<script src="./receipt-pdf.js?v=20261219a"></script><!-- ใบเสร็จ → ไฟล์ PDF A4 ชื่อตามเลขที่ (window.MPRC) ใช้ร่วมกัน admin.html + pro.html -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
 <script crossorigin src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
@@ -592,7 +593,7 @@ function MpChat({ o, me, title }){
 }
 
 // ═══ ออกใบเสร็จรับเงินโดยร้าน (เจ้าของสั่ง 2026-10-19): ร้านกรอกข้อมูลผู้ซื้อเอง เผื่อลูกค้าลืมกดขอใบเสร็จตอนสั่ง ═══
-// เลขที่ใบเสร็จขอจาก RPC issue_receipt (ชุดเดียวกับที่ลูกค้าขอเองหน้าเว็บ — ออเดอร์เดียวได้เลขเดียว ไม่ซ้ำ) · พิมพ์/บันทึก PDF ด้วยหน้าต่างพิมพ์ของเบราว์เซอร์
+// เลขที่ใบเสร็จขอจาก RPC issue_receipt (ชุดเดียวกับที่ลูกค้าขอเองหน้าเว็บ — ออเดอร์เดียวได้เลขเดียว ไม่ซ้ำ) · ปุ่มเดียวได้ไฟล์ PDF A4 ชื่อตามเลขที่ (receipt-pdf.js · เจ้าของสั่ง 2026-12-19 เลิกเด้งหน้าต่างพิมพ์ + พิมพ์แล้วล้นกระดาษ)
 // รายการสร้างอัตโนมัติจากออเดอร์ (ค่าพิมพ์รายไฟล์ · เข้าเล่ม · ค่าส่ง · งานด่วน · กลางคืน · รายการปรับ) แก้ไขได้ทุกบรรทัดก่อนพิมพ์
 const RC_PTYPE = { bw: 'พิมพ์ขาวดำ', laser: 'ขาวดำเลเซอร์', color: 'พิมพ์สี', mix: 'พิมพ์ผสม', portfolio: 'Portfolio', poster: 'โปสเตอร์' };
 const rcMoney = (n) => (Math.round((Number(n) || 0) * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -630,6 +631,7 @@ function ReceiptTool({ o, isPro, onClose }){
   const [lines, setLines] = React.useState(() => rcLinesOf(o, isPro));
   const [busy, setBusy] = React.useState(false);
   const [msg, setMsg] = React.useState('');
+  const [pdf, setPdf] = React.useState(null); // ไฟล์ล่าสุดที่สร้าง { key, blob, name } — แก้ช่องไหนก็ตาม = ต้องสร้างใหม่
   const set = (k) => (e) => setF(v => ({ ...v, [k]: e.target.value }));
   const subtotal = lines.reduce((a, x) => a + (Number(x.amt) || 0), 0);
   const total = Math.round((subtotal - (Number(f.discount) || 0)) * 100) / 100;
@@ -647,11 +649,24 @@ function ReceiptTool({ o, isPro, onClose }){
       setF(v => ({ ...v, no: data })); setBusy(false); return data;
     } catch (e) { setMsg('ขอเลขที่ไม่สำเร็จ — พิมพ์เลขที่เองในช่องได้เลย'); setBusy(false); return ''; }
   };
-  const doPrint = async () => {
+  const sheetKey = JSON.stringify([f, lines]);
+  const doPdf = async () => {
+    if (busy) return;
+    if (!window.MPRC) { setMsg('ตัวสร้าง PDF ยังโหลดไม่เสร็จ — รีเฟรชหน้าแล้วลองใหม่'); return; }
     let no = f.no.trim();
     if (!no) { no = await fetchNo(); if (!no) return; }
-    setTimeout(() => { try { window.print(); } catch (e) {} }, 150);
+    const key = JSON.stringify([f.no.trim() ? f : { ...f, no }, lines]);
+    const sheet = () => document.getElementById('mpRcSheet');
+    for (let i = 0; i < 20 && sheet() && sheet().textContent.indexOf(no) < 0; i++) await new Promise(r => setTimeout(r, 50)); // รอเลขที่ใหม่ขึ้นบนใบเสร็จก่อนวาด
+    setBusy(true); setMsg('');
+    try {
+      const name = MPRC.fileName(no), blob = await MPRC.make(sheet(), no);
+      setPdf({ key, blob, name });
+      MPRC.download(blob, name);
+    } catch (e) { setMsg('สร้างไฟล์ PDF ไม่สำเร็จ — ' + ((e && e.message) || e) + ' · ลองกดใหม่อีกครั้ง'); }
+    finally { setBusy(false); }
   };
+  const pdfReady = pdf && pdf.key === sheetKey;
   const inp = css("width:100%;box-sizing:border-box;height:36px;border:1px solid var(--line);border-radius:9px;padding:0 10px;font-size:13px;font-family:inherit;background:var(--card);color:var(--ink)");
   const lab = css("font-size:11px;font-weight:700;color:var(--sub);margin-bottom:3px");
   const rows = [...Array(8)].map((_, i) => lines[i] || null);
@@ -692,8 +707,16 @@ function ReceiptTool({ o, isPro, onClose }){
             ยอดรวมในใบเสร็จ ฿{rcMoney(total)} · ลูกค้าจ่ายจริง ฿{rcMoney(paid)}{mismatch ? ' — ไม่ตรงกัน ตรวจรายการ/ส่วนลดก่อนพิมพ์' : ' ✓ ตรงกัน'}
           </div>
           {msg && <div style={css("margin-top:6px;font-size:11.5px;color:#c92a2a;font-weight:700")}>{msg}</div>}
-          <button onClick={doPrint} disabled={busy} style={css("margin-top:10px;width:100%;height:44px;border:none;border-radius:11px;background:var(--acc);color:#fff;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit")}>🖨️ พิมพ์ / บันทึกเป็น PDF</button>
-          <div style={css("margin-top:5px;font-size:10.5px;color:var(--sub)")}>ในหน้าต่างพิมพ์เลือก "บันทึกเป็น PDF" (iPhone: แชร์ → พิมพ์ → ถ่างนิ้วที่ภาพตัวอย่าง → บันทึก)</div>
+          <button onClick={doPdf} disabled={busy} style={css("margin-top:10px;width:100%;height:46px;border:none;border-radius:11px;background:var(--acc);color:#fff;font-size:14.5px;font-weight:800;cursor:pointer;font-family:inherit;" + (busy ? "opacity:.6" : ""))}>{busy ? '⏳ กำลังสร้างไฟล์ PDF…' : '⬇️ ดาวน์โหลด PDF' + (f.no.trim() && window.MPRC ? ' (' + MPRC.fileName(f.no) + ')' : '')}</button>
+          {pdfReady && <div style={css("margin-top:8px;padding:9px 11px;border-radius:10px;background:#ebfbee;border:1px solid #b2f2bb;font-size:12px;line-height:1.55;color:#2b8a3e")}>
+            ✅ บันทึกไฟล์ <b>{pdf.name}</b> แล้ว — ไฟล์ไม่ขึ้น? กดอีกครั้งตรงนี้
+            <div style={css("margin-top:6px;display:flex;gap:6px;flex-wrap:wrap")}>
+              <button onClick={() => MPRC.download(pdf.blob, pdf.name)} style={css("height:34px;padding:0 12px;border:1px solid #8ce99a;border-radius:9px;background:#fff;color:#2b8a3e;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit")}>⬇️ โหลดอีกครั้ง</button>
+              {MPRC.canShare(pdf.blob, pdf.name) && <button onClick={() => MPRC.share(pdf.blob, pdf.name).catch(() => {})} style={css("height:34px;padding:0 12px;border:1px solid #8ce99a;border-radius:9px;background:#fff;color:#2b8a3e;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit")}>📤 แชร์ / บันทึกลงไฟล์</button>}
+            </div>
+          </div>}
+          {window.MPRC && MPRC.inApp && <div style={css("margin-top:6px;font-size:11.5px;color:#c92a2a;font-weight:700")}>⚠️ เปิดหลังบ้านอยู่ในแอป LINE/Facebook — โหลดไฟล์ไม่ได้ ให้เปิดลิงก์นี้ด้วย Safari หรือ Chrome</div>}
+          <div style={css("margin-top:5px;font-size:10.5px;color:var(--sub);line-height:1.55")}>ได้ไฟล์ PDF ขนาด A4 หน้าเดียว พิมพ์ได้พอดีกระดาษ · คอม: อยู่ในโฟลเดอร์ ดาวน์โหลด (Downloads) · iPhone: กด "ดาวน์โหลด" ในกล่องที่เด้งขึ้น → ไฟล์อยู่ในแอป "ไฟล์" › ดาวน์โหลด · Android: อยู่ในแจ้งเตือน/แอปไฟล์ › Download</div>
         </div>
         {/* ── ใบเสร็จ (ส่วนที่พิมพ์ออก — ดีไซน์เดียวกับบิลเปล่า MORE PRINT) ── */}
         <div id="mpRcSheet" style={{ background: '#fff', color: '#111', borderRadius: '10px', padding: '28px 30px 22px', boxShadow: '0 10px 40px rgba(0,0,0,.35)', fontFamily: "'Thonburi','Sukhumvit Set','Noto Sans Thai','Sarabun',sans-serif", width: '100%', boxSizing: 'border-box' }}>
